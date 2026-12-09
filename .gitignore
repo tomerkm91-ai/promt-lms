@@ -1,0 +1,39 @@
+﻿# --- סודות ותצורה מקומית ---
+.env
+.env.*
+!.env.example
+
+# --- תלויות Node ---
+node_modules/
+npm-debug.log*
+package-lock.json.bak
+
+# --- מסמכי עבודה ותוכן קורס ---
+*.docx
+*.pdf
+
+# --- קבצי הרצה / כלים שלא שייכים לריפו ---
+*.exe
+*.msi
+*.winmd
+*.dll
+
+# --- ארכיונים וקבצים זמניים ---
+files.zip
+*.zip
+!*.example.zip
+
+# --- קבצי Python ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# --- מערכת הפעלה / עורך ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- תוצרי בנייה ---
+# assets/styles.css  ← השאר בהערה: נדרש בפריסה בלי npm start

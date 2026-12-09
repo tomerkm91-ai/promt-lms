@@ -1,0 +1,22 @@
+{
+  "name": "prompt-optimizer-lms",
+  "version": "1.0.0",
+  "description": "AI Prompt Engineering Academy LMS",
+  "main": "server.js",
+  "scripts": {
+    "start": "npm run build:css && node server.js",
+    "dev": "npm run build:css && node server.js",
+    "build:css": "tailwindcss -i ./src.css -o ./assets/styles.css --minify",
+    "watch:css": "tailwindcss -i ./src.css -o ./assets/styles.css --watch"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.0"
+  }
+}

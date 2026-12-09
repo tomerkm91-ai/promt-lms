@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* סגנונות תוכן השיעורים - נשארים כאן כדי שיהיו חלק מקובץ ה-CSS הבנוי */
+.lesson-content h3 { font-size: 1.5rem; font-weight: bold; color: #1e40af; margin-bottom: 1rem; border-bottom: 2px solid #e5e7eb; padding-bottom: 0.5rem; margin-top: 1.5rem; }
+.lesson-content h4 { font-size: 1.2rem; font-weight: bold; margin-top: 1.25rem; color: #1f2937; margin-bottom: 0.5rem; }
+.lesson-content p { color: #4b5563; margin-bottom: 1rem; line-height: 1.75; }
+.lesson-content ul, .lesson-content ol { list-style-position: inside; margin-bottom: 1.25rem; color: #4b5563; padding-right: 0.5rem; }
+.lesson-content ul { list-style-type: disc; }
+.lesson-content ol { list-style-type: decimal; }
+.lesson-content li { margin-top: 0.5rem; line-height: 1.7; }
+.lesson-content code { background-color: #f3f4f6; padding: 0.2rem 0.5rem; border-radius: 0.25rem; font-family: monospace; font-size: 0.95em; color: #b91c1c; }
+.tab-btn.active { border-bottom-color: #2563eb; color: #2563eb; font-weight: bold; }

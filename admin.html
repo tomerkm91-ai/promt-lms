@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>פאנל ניהול | AI Prompt Engineering Academy</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body class="bg-slate-50 p-4 md:p-8 font-sans text-gray-800">
+
+    <!-- ==================== מסך התחברות ==================== -->
+    <div id="login-screen" class="max-w-md mx-auto mt-16">
+        <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-200">
+            <h1 class="text-2xl font-extrabold text-slate-900 mb-1">🔐 פאנל ניהול</h1>
+            <p class="text-slate-600 text-sm mb-6">כניסה מוגבלת לצוות הקורס.</p>
+
+            <div id="login-disabled" class="hidden bg-amber-50 border-r-4 border-amber-500 p-4 rounded text-sm text-amber-900 mb-4">
+                ⚠️ פאנל הניהול אינו מוגדר בשרת. יש להגדיר <code class="bg-amber-100 px-1 rounded">ADMIN_PASSWORD</code> בקובץ <code class="bg-amber-100 px-1 rounded">.env</code> ולהפעיל מחדש.
+            </div>
+
+            <div id="login-form-wrap">
+                <label class="block font-semibold mb-1.5 text-slate-800 text-sm">סיסמת ניהול</label>
+                <input type="password" id="admin-password" autocomplete="current-password"
+                    class="w-full p-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                    placeholder="הזן סיסמה">
+                <button type="button" id="login-btn"
+                    class="w-full mt-4 bg-blue-600 text-white px-5 py-3 rounded-xl hover:bg-blue-700 transition-all font-semibold text-sm disabled:opacity-50">
+                    כניסה
+                </button>
+                <p id="login-error" class="hidden mt-3 text-sm text-red-700 bg-red-50 border-r-4 border-red-500 p-3 rounded"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== לוח הבקרה ==================== -->
+    <div id="dashboard" class="hidden max-w-7xl mx-auto">
+
+        <header class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 mb-6 flex items-center justify-between flex-wrap gap-4">
+            <div>
+                <h1 class="text-2xl font-extrabold text-slate-900">📊 פאנל ניהול הקורס</h1>
+                <p class="text-slate-600 text-sm mt-1">מעקב אחר הגשות, ציונים והתקדמות סטודנטים.</p>
+            </div>
+            <div class="flex gap-2 flex-wrap">
+                <button type="button" id="refresh-btn"
+                    class="bg-slate-100 text-slate-700 px-4 py-2.5 rounded-xl hover:bg-slate-200 transition-all font-semibold text-sm">
+                    🔄 רענן
+                </button>
+                <button type="button" id="export-btn"
+                    class="bg-green-600 text-white px-4 py-2.5 rounded-xl hover:bg-green-700 transition-all font-semibold text-sm">
+                    ⬇️ ייצוא CSV
+                </button>
+                <button type="button" id="logout-btn"
+                    class="bg-white border border-slate-300 text-slate-700 px-4 py-2.5 rounded-xl hover:bg-slate-50 transition-all font-semibold text-sm">
+                    יציאה
+                </button>
+            </div>
+        </header>
+
+        <div id="dash-error" class="hidden bg-red-50 border-r-4 border-red-500 p-4 rounded-xl text-sm text-red-800 mb-6"></div>
+
+        <!-- כרטיסי סיכום -->
+        <div id="summary-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6"></div>
+
+        <!-- לשוניות -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-100 border-b border-slate-200 flex text-sm overflow-x-auto">
+                <button type="button" onclick="switchView('students')" id="view-students"
+                    class="tab-btn active px-5 py-3.5 border-b-2 border-transparent hover:text-blue-600 transition-all font-medium whitespace-nowrap">👥 סטודנטים</button>
+                <button type="button" onclick="switchView('modules')" id="view-modules"
+                    class="tab-btn px-5 py-3.5 border-b-2 border-transparent hover:text-blue-600 transition-all font-medium whitespace-nowrap">📚 מודולים</button>
+                <button type="button" onclick="switchView('log')" id="view-log"
+                    class="tab-btn px-5 py-3.5 border-b-2 border-transparent hover:text-blue-600 transition-all font-medium whitespace-nowrap">🧾 יומן הגשות</button>
+            </div>
+
+            <div class="p-5 md:p-6">
+                <div id="panel-students" class="view-panel overflow-x-auto"></div>
+                <div id="panel-modules" class="view-panel hidden overflow-x-auto"></div>
+                <div id="panel-log" class="view-panel hidden">
+                    <div class="flex gap-3 mb-4 flex-wrap">
+                        <input type="text" id="log-search" placeholder="חיפוש לפי שם סטודנט..."
+                            class="flex-1 min-w-[200px] p-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        <select id="log-module-filter"
+                            class="p-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                            <option value="">כל המודולים</option>
+                        </select>
+                    </div>
+                    <div id="log-table-wrap" class="overflow-x-auto"></div>
+                </div>
+            </div>
+        </div>
+
+        <p class="text-center text-slate-400 text-xs mt-6">
+            הנתונים נטענים ישירות מגיליון ה-Google Sheets של הקורס.
+        </p>
+    </div>
+
+<script>
+    // ========================================================================
+    // הסיסמה נשמרת ב-sessionStorage בכוונה ולא ב-localStorage:
+    // sessionStorage נמחק כשסוגרים את הלשונית, כך שהסיסמה לא נשארת על
+    // מחשב משותף אחרי שהמרצה סוגר את הדפדפן.
+    // ========================================================================
+    let adminPassword = sessionStorage.getItem('adminPassword') || '';
+    let cachedData = null;
+
+    function escapeHtml(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function scoreBadge(score) {
+        const cls = score >= 70 ? 'bg-green-100 text-green-800'
+                  : score >= 40 ? 'bg-amber-100 text-amber-800'
+                  : 'bg-red-100 text-red-800';
+        return `<span class="${cls} px-2.5 py-1 rounded-lg font-bold text-xs">${score}</span>`;
+    }
+
+    async function checkStatus() {
+        try {
+            const r = await fetch('/api/admin/status');
+            const s = await r.json();
+            if (!s.enabled) {
+                document.getElementById('login-disabled').classList.remove('hidden');
+                document.getElementById('login-form-wrap').classList.add('hidden');
+                return false;
+            }
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    async function login() {
+        const btn = document.getElementById('login-btn');
+        const err = document.getElementById('login-error');
+        const pw = document.getElementById('admin-password').value;
+
+        if (!pw) { showLoginError('יש להזין סיסמה.'); return; }
+
+        btn.disabled = true; btn.innerText = 'מתחבר...';
+        err.classList.add('hidden');
+
+        try {
+            const r = await fetch('/api/admin/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-admin-password': pw }
+            });
+            if (!r.ok) {
+                const j = await r.json().catch(() => ({}));
+                showLoginError(j.error || 'ההתחברות נכשלה.');
+                return;
+            }
+            adminPassword = pw;
+            sessionStorage.setItem('adminPassword', pw);
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            loadData();
+        } catch (e) {
+            showLoginError('שגיאה בתקשורת מול השרת.');
+        } finally {
+            btn.disabled = false; btn.innerText = 'כניסה';
+        }
+    }
+
+    function showLoginError(msg) {
+        const err = document.getElementById('login-error');
+        err.innerText = msg;
+        err.classList.remove('hidden');
+    }
+
+    function logout() {
+        adminPassword = '';
+        sessionStorage.removeItem('adminPassword');
+        document.getElementById('dashboard').classList.add('hidden');
+        document.getElementById('login-screen').classList.remove('hidden');
+        document.getElementById('admin-password').value = '';
+    }
+
+    async function loadData() {
+        const errBox = document.getElementById('dash-error');
+        errBox.classList.add('hidden');
+        document.getElementById('summary-cards').innerHTML =
+            `<p class="col-span-full text-sm text-slate-500">⏳ טוען נתונים מהגיליון...</p>`;
+
+        try {
+            const r = await fetch('/api/admin/submissions', {
+                headers: { 'x-admin-password': adminPassword }
+            });
+            const data = await r.json();
+
+            if (!r.ok) {
+                if (r.status === 401) { logout(); showLoginError(data.error || 'הסיסמה אינה תקפה עוד.'); return; }
+                errBox.innerText = '❌ ' + (data.error || 'שגיאה בטעינת הנתונים.');
+                errBox.classList.remove('hidden');
+                document.getElementById('summary-cards').innerHTML = '';
+                return;
+            }
+
+            cachedData = data;
+            renderSummary(data.summary);
+            if (data.summary.skippedRows > 0) {
+                errBox.innerHTML = `⚠️ דולגו ${data.summary.skippedRows} שורות פגומות בגיליון (חסר שם סטודנט או מספר מודול). הן אינן נכללות בסטטיסטיקה.`;
+                errBox.className = 'bg-amber-50 border-r-4 border-amber-500 p-4 rounded-xl text-sm text-amber-900 mb-6';
+                errBox.classList.remove('hidden');
+            }
+            renderStudents(data.studentStats);
+            renderModules(data.moduleStats);
+            populateModuleFilter(data.moduleStats);
+            renderLog();
+        } catch (e) {
+            errBox.innerText = '❌ שגיאה בתקשורת מול השרת.';
+            errBox.classList.remove('hidden');
+        }
+    }
+
+    function renderSummary(s) {
+        const cards = [
+            { label: 'סה"כ הגשות', value: s.totalSubmissions, icon: '🧾' },
+            { label: 'סטודנטים ייחודיים', value: s.uniqueStudents, icon: '👥' },
+            { label: 'ממוצע כללי', value: s.overallAverage, icon: '📈' },
+            { label: 'מודולים בקורס', value: s.totalModules, icon: '📚' }
+        ];
+        document.getElementById('summary-cards').innerHTML = cards.map(c => `
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                <span class="text-xs font-bold text-slate-500 block uppercase tracking-wider">${c.icon} ${c.label}</span>
+                <span class="text-2xl font-extrabold text-slate-900 mt-1 block">${c.value}</span>
+            </div>
+        `).join('');
+    }
+
+    function renderStudents(rows) {
+        if (!rows.length) {
+            document.getElementById('panel-students').innerHTML =
+                `<p class="text-sm text-slate-500">אין עדיין הגשות בגיליון.</p>`;
+            return;
+        }
+        document.getElementById('panel-students').innerHTML = `
+            <table class="w-full text-sm text-right">
+                <thead class="text-xs uppercase text-slate-500 border-b border-slate-200">
+                    <tr>
+                        <th class="py-2.5 px-2 font-bold">סטודנט</th>
+                        <th class="py-2.5 px-2 font-bold">מודולים שעברו</th>
+                        <th class="py-2.5 px-2 font-bold">התקדמות</th>
+                        <th class="py-2.5 px-2 font-bold">ממוצע שיא</th>
+                        <th class="py-2.5 px-2 font-bold">הגשות</th>
+                    </tr>
+                </thead>
+                <tbody>${rows.map(r => `
+                    <tr class="border-b border-slate-100 hover:bg-slate-50">
+                        <td class="py-3 px-2 font-semibold text-slate-800">${escapeHtml(r.name)}</td>
+                        <td class="py-3 px-2">${r.modulesPassed} / ${r.totalModules}</td>
+                        <td class="py-3 px-2">
+                            <div class="flex items-center gap-2">
+                                <div class="flex-1 min-w-[70px] bg-slate-200 rounded-full h-2 overflow-hidden">
+                                    <div class="bg-blue-600 h-2" style="width:${r.completionPercent}%"></div>
+                                </div>
+                                <span class="text-xs text-slate-600 font-medium">${r.completionPercent}%</span>
+                            </div>
+                        </td>
+                        <td class="py-3 px-2">${scoreBadge(r.averageBest)}</td>
+                        <td class="py-3 px-2 text-slate-600">${r.attempts}</td>
+                    </tr>`).join('')}
+                </tbody>
+            </table>`;
+    }
+
+    function renderModules(rows) {
+        if (!rows.length) {
+            document.getElementById('panel-modules').innerHTML =
+                `<p class="text-sm text-slate-500">אין עדיין נתונים לפי מודול.</p>`;
+            return;
+        }
+        document.getElementById('panel-modules').innerHTML = `
+            <table class="w-full text-sm text-right">
+                <thead class="text-xs uppercase text-slate-500 border-b border-slate-200">
+                    <tr>
+                        <th class="py-2.5 px-2 font-bold">#</th>
+                        <th class="py-2.5 px-2 font-bold">מודול</th>
+                        <th class="py-2.5 px-2 font-bold">הגשות</th>
+                        <th class="py-2.5 px-2 font-bold">ציון ממוצע</th>
+                        <th class="py-2.5 px-2 font-bold">אחוז עוברים</th>
+                    </tr>
+                </thead>
+                <tbody>${rows.map(r => `
+                    <tr class="border-b border-slate-100 hover:bg-slate-50">
+                        <td class="py-3 px-2 font-bold text-blue-600">${r.moduleNumber}</td>
+                        <td class="py-3 px-2 font-semibold text-slate-800">${escapeHtml(r.title)}</td>
+                        <td class="py-3 px-2 text-slate-600">${r.attempts}</td>
+                        <td class="py-3 px-2">${scoreBadge(r.averageScore)}</td>
+                        <td class="py-3 px-2 ${r.passRate < 50 ? 'text-red-700 font-bold' : 'text-slate-600'}">${r.passRate}%</td>
+                    </tr>`).join('')}
+                </tbody>
+            </table>
+            <p class="text-xs text-slate-500 mt-4">💡 מודול עם אחוז עוברים נמוך מסומן באדום — לרוב סימן שחומר הלימוד או ניסוח השאלה דורשים חידוד, לא שהסטודנטים נכשלו.</p>`;
+    }
+
+    function populateModuleFilter(rows) {
+        const sel = document.getElementById('log-module-filter');
+        sel.innerHTML = `<option value="">כל המודולים</option>` +
+            rows.map(r => `<option value="${r.moduleNumber}">מודול ${r.moduleNumber} — ${escapeHtml(r.title)}</option>`).join('');
+    }
+
+    function renderLog() {
+        if (!cachedData) return;
+        const term = document.getElementById('log-search').value.trim().toLowerCase();
+        const modFilter = document.getElementById('log-module-filter').value;
+
+        const rows = cachedData.submissions.filter(s =>
+            (!term || s.studentName.toLowerCase().includes(term)) &&
+            (!modFilter || String(s.moduleNumber) === modFilter)
+        );
+
+        const wrap = document.getElementById('log-table-wrap');
+        if (!rows.length) {
+            wrap.innerHTML = `<p class="text-sm text-slate-500">לא נמצאו הגשות התואמות לסינון.</p>`;
+            return;
+        }
+
+        wrap.innerHTML = `
+            <p class="text-xs text-slate-500 mb-2">מוצגות ${rows.length} הגשות (החדשות ביותר למעלה)</p>
+            <table class="w-full text-sm text-right">
+                <thead class="text-xs uppercase text-slate-500 border-b border-slate-200">
+                    <tr>
+                        <th class="py-2.5 px-2 font-bold">תאריך</th>
+                        <th class="py-2.5 px-2 font-bold">סטודנט</th>
+                        <th class="py-2.5 px-2 font-bold">מודול</th>
+                        <th class="py-2.5 px-2 font-bold">ציון</th>
+                        <th class="py-2.5 px-2 font-bold">פידבק</th>
+                    </tr>
+                </thead>
+                <tbody>${rows.map(s => `
+                    <tr class="border-b border-slate-100 hover:bg-slate-50">
+                        <td class="py-3 px-2 text-slate-500 text-xs whitespace-nowrap">${escapeHtml(s.submittedAt)}</td>
+                        <td class="py-3 px-2 font-semibold text-slate-800">${escapeHtml(s.studentName)}</td>
+                        <td class="py-3 px-2 text-slate-600">${s.moduleNumber}</td>
+                        <td class="py-3 px-2">${scoreBadge(s.score)}</td>
+                        <td class="py-3 px-2 text-slate-600 text-xs max-w-md">${escapeHtml(s.feedback)}</td>
+                    </tr>`).join('')}
+                </tbody>
+            </table>`;
+    }
+
+    function switchView(name) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('view-' + name).classList.add('active');
+        document.getElementById('panel-' + name).classList.remove('hidden');
+    }
+
+    function exportCSV() {
+        if (!cachedData || !cachedData.submissions.length) {
+            alert('אין נתונים לייצוא.');
+            return;
+        }
+        // אותה הגנת Formula Injection כמו בשרת: קובץ CSV נפתח באקסל,
+        // ותא שמתחיל ב- = + - @ יפורש שם כנוסחה.
+        const esc = v => {
+            let s = String(v == null ? '' : v);
+            if (/^[=+\-@]/.test(s)) s = "'" + s;
+            return '"' + s.replace(/"/g, '""') + '"';
+        };
+        const header = ['תאריך', 'סטודנט', 'מודול', 'ציון', 'פידבק'];
+        const lines = [header.map(esc).join(',')].concat(
+            cachedData.submissions.map(s =>
+                [s.submittedAt, s.studentName, s.moduleNumber, s.score, s.feedback].map(esc).join(','))
+        );
+        // BOM כדי שאקסל יזהה UTF-8 ולא ישבור את העברית
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ציוני_קורס_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('login-btn').addEventListener('click', login);
+    document.getElementById('admin-password').addEventListener('keydown', e => {
+        if (e.key === 'Enter') login();
+    });
+    document.getElementById('logout-btn').addEventListener('click', logout);
+    document.getElementById('refresh-btn').addEventListener('click', loadData);
+    document.getElementById('export-btn').addEventListener('click', exportCSV);
+    document.getElementById('log-search').addEventListener('input', renderLog);
+    document.getElementById('log-module-filter').addEventListener('change', renderLog);
+
+    (async () => {
+        const enabled = await checkStatus();
+        // אם כבר התחברנו בלשונית הזו, נדלג על מסך ההתחברות
+        if (enabled && adminPassword) {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            loadData();
+        }
+    })();
+</script>
+</body>
+</html>
