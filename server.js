@@ -1022,6 +1022,75 @@ app.post('/api/optimize-prompt', async (req, res) => {
     }
 });
 
+// השוואה חיה: הרצת הפרומפט המקורי מול המשוכתב זה לצד זה
+async function runSinglePrompt(promptText) {
+    const apiResponse = await fetchWithTimeout(process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+            'content-type': 'application/json',
+            'x-api-key': ANTHROPIC_API_KEY,
+            'anthropic-version': '2023-06-01'
+        },
+        body: JSON.stringify({
+            model: ANTHROPIC_MODEL,
+            max_tokens: 900,
+            system: 'אתה עוזר AI מקצועי. ענה בצורה עניינית, ברורה ותמציתית בהתאם לבקשה.',
+            messages: [{ role: 'user', content: promptText }]
+        })
+    }, 25000);
+
+    if (!apiResponse.ok) {
+        const errText = await apiResponse.text();
+        console.error(`❌ שגיאת Claude API בהשוואה (${apiResponse.status}):`, errText);
+        const err = new Error(apiResponse.status === 429 ? 'שירות ה-AI עמוס כרגע. נסה שוב בעוד רגע.' : 'שירות ה-AI החזיר שגיאה.');
+        err.statusCode = 502;
+        throw err;
+    }
+
+    const data = await apiResponse.json();
+    return (data.content || [])
+        .filter(block => block.type === 'text')
+        .map(block => block.text)
+        .join('\n')
+        .trim();
+}
+
+app.post('/api/compare-prompts', async (req, res) => {
+    if (!ANTHROPIC_API_KEY) {
+        return res.status(503).json({
+            error: 'מעבדת הפרומפטים אינה מוגדרת בשרת (חסר ANTHROPIC_API_KEY).'
+        });
+    }
+
+    const originalPrompt = typeof req.body.originalPrompt === 'string' ? req.body.originalPrompt.trim() : '';
+    const optimizedPrompt = typeof req.body.optimizedPrompt === 'string' ? req.body.optimizedPrompt.trim() : '';
+
+    if (!originalPrompt || !optimizedPrompt) {
+        return res.status(400).json({ error: 'יש לשלוח גם פרומפט מקורי וגם פרומפט משוכתב.' });
+    }
+    if (originalPrompt.length > 4000 || optimizedPrompt.length > 4000) {
+        return res.status(400).json({ error: 'אחד הפרומפטים ארוך מדי (מקסימום 4000 תווים).' });
+    }
+
+    const limit = checkRateLimit(`compare:${getClientIp(req)}`, 8, 60 * 60 * 1000);
+    if (!limit.allowed) {
+        return res.status(429).json({
+            error: `הגעת למכסת ההשוואות (8 בשעה). נסה שוב בעוד ${limit.retryAfterSec} שניות.`
+        });
+    }
+
+    try {
+        const [originalOutput, optimizedOutput] = await Promise.all([
+            runSinglePrompt(originalPrompt),
+            runSinglePrompt(optimizedPrompt)
+        ]);
+        res.json({ originalOutput, optimizedOutput });
+    } catch (error) {
+        console.error('שגיאה בהשוואת פרומפטים:', error);
+        res.status(error.statusCode || 500).json({ error: error.message || 'שגיאה בשרת בעת השוואת הפרומפטים.' });
+    }
+});
+
 // ============================================================================
 // 🔐 פאנל אדמין - צפייה בציונים בלי לפתוח את הגיליון ידנית
 // ============================================================================

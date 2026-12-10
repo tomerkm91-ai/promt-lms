@@ -23,6 +23,12 @@
             <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
                 <div id="progress-bar" class="bg-blue-600 h-2.5 transition-all duration-300" style="width: 0%"></div>
             </div>
+            <div id="cert-banner" class="hidden mt-3 bg-green-50 border border-green-200 rounded-xl p-3 flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-xs font-bold text-green-800">🎉 כל הכבוד! השלמת את כל היחידות בציון עובר.</span>
+                <button type="button" onclick="openCertificate()" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg transition-all">
+                    🏆 הפק תעודת הסמכה
+                </button>
+            </div>
         </div>
     </header>
 
@@ -76,7 +82,42 @@
                     </div>
 
                     <div id="lab-active" class="hidden">
-                        <textarea id="lab-input" rows="8" maxlength="4000"
+                        <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+                            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs">
+                                <button type="button" id="mode-free-btn" onclick="setLabMode('free')" class="px-3 py-1.5 rounded-lg font-semibold bg-white text-blue-600 shadow-sm">✍️ כתיבה חופשית</button>
+                                <button type="button" id="mode-builder-btn" onclick="setLabMode('builder')" class="px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:text-slate-900">🧱 בנאי מודרך (5 רכיבים)</button>
+                            </div>
+                            <button type="button" id="builder-sample-btn" onclick="loadBuilderSample()" class="hidden text-xs text-blue-600 hover:text-blue-800 font-semibold">
+                                ✨ טען דוגמת בסיס
+                            </button>
+                        </div>
+
+                        <div id="lab-builder" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 mb-3 space-y-3">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">1. Role (תפקיד / פרסונה)</label>
+                                    <input type="text" id="bld-role" oninput="syncBuilderToInput()" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 outline-none" placeholder="לדוגמה: מנהל שיווק B2B בכיר">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">2. Output Format (פורמט פלט)</label>
+                                    <input type="text" id="bld-format" oninput="syncBuilderToInput()" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 outline-none" placeholder="לדוגמה: טבלה בת 3 עמודות">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">3. Context (הקשר ורקע)</label>
+                                <input type="text" id="bld-context" oninput="syncBuilderToInput()" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 outline-none" placeholder="לדוגמה: השקת מוצר SaaS חדש למנהלי משאבי אנוש">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">4. Objective (המשימה המדויקת)</label>
+                                <input type="text" id="bld-objective" oninput="syncBuilderToInput()" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 outline-none" placeholder="לדוגמה: כתוב 3 רעיונות לפוסטים בלינקדאין">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">5. Constraints (מגבלות וחוקים)</label>
+                                <input type="text" id="bld-constraints" oninput="syncBuilderToInput()" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 outline-none" placeholder="לדוגמה: עד 120 מילים לפוסט, ללא קלישאות, עברית בלבד">
+                            </div>
+                        </div>
+
+                        <textarea id="lab-input" rows="7" maxlength="4000"
                             class="w-full p-3 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                             placeholder="לדוגמה: תכתוב לי פוסט על השקת מוצר חדש..."></textarea>
 
@@ -89,6 +130,7 @@
                         </div>
 
                         <div id="lab-result" class="hidden mt-6 space-y-4"></div>
+                        <div id="lab-compare-result" class="hidden mt-4"></div>
                     </div>
                 </div>
 
@@ -137,6 +179,37 @@
         © 2026 AI Prompt Engineering Academy | מערכת LMS מוסמכת רמת Master
     </footer>
 
+    <!-- מודאל תעודת הסמכה -->
+    <div id="certificate-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="max-w-2xl w-full space-y-3">
+            <div id="certificate-card" class="bg-white border-4 border-blue-700 rounded-2xl p-8 md:p-10 text-center shadow-2xl">
+                <div class="text-xs font-bold tracking-widest uppercase text-blue-600 mb-2">AI Prompt Engineering Academy</div>
+                <h2 class="text-3xl font-extrabold text-slate-900 mb-1">🎓 תעודת הסמכה</h2>
+                <p class="text-sm text-slate-500 mb-6">מוענקת בזאת על השלמת הקורס המלא בהנדסת פרומפטים ובינה מלאכותית</p>
+
+                <div class="border-y border-slate-200 py-5 my-4">
+                    <p class="text-xs text-slate-500 mb-1">מוענקת לסטודנט/ית:</p>
+                    <p id="cert-student-name" class="text-2xl font-extrabold text-blue-800"></p>
+                    <p id="cert-score-line" class="text-sm text-slate-700 mt-2 font-semibold"></p>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 mt-6 flex-wrap gap-2">
+                    <span id="cert-date"></span>
+                    <span id="cert-id" class="font-mono"></span>
+                </div>
+            </div>
+
+            <div class="no-print flex items-center justify-center gap-3">
+                <button type="button" onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow">
+                    🖨️ הדפס / שמור כ-PDF
+                </button>
+                <button type="button" onclick="closeCertificate()" class="bg-white hover:bg-slate-100 text-slate-700 px-5 py-2.5 rounded-xl font-semibold text-sm border border-slate-300">
+                    סגור
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         let allModules = [];
         let currentActiveTab = 'theory';
@@ -173,6 +246,31 @@
             document.getElementById("progress-label").innerText = `התקדמות בקורס: ${passedCount} / ${allModules.length} יחידות הושלמו`;
             document.getElementById("progress-percent").innerText = `${pct}%`;
             document.getElementById("progress-bar").style.width = `${pct}%`;
+            document.getElementById("cert-banner").classList.toggle("hidden", passedCount < allModules.length);
+        }
+
+        function openCertificate() {
+            const scores = getSavedScores();
+            const vals = allModules.map(m => Number(scores[m.moduleNumber]) || 0);
+            const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
+            let name = (localStorage.getItem(STORAGE_NAME_KEY) || document.getElementById("student-name").value || '').trim();
+            if (!name) {
+                name = (window.prompt('הזן את שמך המלא להנפקת התעודה:') || '').trim();
+                if (!name) return;
+                localStorage.setItem(STORAGE_NAME_KEY, name);
+                document.getElementById("student-name").value = name;
+            }
+            const now = new Date();
+            const certId = 'CERT-' + now.getFullYear() + '-' + Math.abs(name.split('').reduce((h, c) => ((h << 5) - h) + c.charCodeAt(0), 0)).toString(36).toUpperCase().slice(0, 6);
+            document.getElementById("cert-student-name").innerText = name;
+            document.getElementById("cert-score-line").innerText = `הושלמו ${allModules.length}/${allModules.length} יחידות לימוד | ממוצע ציונים: ${avg}/100`;
+            document.getElementById("cert-date").innerText = `תאריך הנפקה: ${now.toLocaleDateString('he-IL')}`;
+            document.getElementById("cert-id").innerText = `מזהה אימות: ${certId}`;
+            document.getElementById("certificate-modal").classList.remove("hidden");
+        }
+
+        function closeCertificate() {
+            document.getElementById("certificate-modal").classList.add("hidden");
         }
 
         function renderModulesSidebar() {
@@ -360,6 +458,43 @@
         // 🧪 מעבדת הפרומפטים - צד לקוח
         // ====================================================================
         let labEnabled = false;
+        let lastOriginalPrompt = '';
+        let lastOptimizedPrompt = '';
+
+        function setLabMode(mode) {
+            const isBuilder = mode === 'builder';
+            document.getElementById('lab-builder').classList.toggle('hidden', !isBuilder);
+            document.getElementById('builder-sample-btn').classList.toggle('hidden', !isBuilder);
+            document.getElementById('mode-builder-btn').className = isBuilder
+                ? 'px-3 py-1.5 rounded-lg font-semibold bg-white text-blue-600 shadow-sm'
+                : 'px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:text-slate-900';
+            document.getElementById('mode-free-btn').className = !isBuilder
+                ? 'px-3 py-1.5 rounded-lg font-semibold bg-white text-blue-600 shadow-sm'
+                : 'px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:text-slate-900';
+        }
+
+        function syncBuilderToInput() {
+            const parts = [
+                ['[Role]', document.getElementById('bld-role').value.trim()],
+                ['[Context]', document.getElementById('bld-context').value.trim()],
+                ['[Objective]', document.getElementById('bld-objective').value.trim()],
+                ['[Constraints]', document.getElementById('bld-constraints').value.trim()],
+                ['[Output Format]', document.getElementById('bld-format').value.trim()]
+            ].filter(([, v]) => v);
+            const composed = parts.map(([k, v]) => `${k}: ${v}`).join('\n');
+            const input = document.getElementById('lab-input');
+            input.value = composed;
+            document.getElementById('lab-counter').innerText = `${composed.length} / 4000 תווים`;
+        }
+
+        function loadBuilderSample() {
+            document.getElementById('bld-role').value = 'יועץ אסטרטגי ומנהל מוצר בכיר';
+            document.getElementById('bld-context').value = 'אנו משיקים אפליקציה לניהול תקציב משפחתי בישראל';
+            document.getElementById('bld-objective').value = 'הצע 3 מסרים שיווקיים מרכזיים לדף הנחיתה';
+            document.getElementById('bld-constraints').value = 'עד 15 מילים למסר, עברית טבעית, ללא מילות באזז';
+            document.getElementById('bld-format').value = 'טבלה עם עמודות: קהל יעד, מסר, תועלת';
+            syncBuilderToInput();
+        }
 
         // בריחת HTML: התוכן שחוזר מהמודל נכתב ל-DOM, ולכן אסור להזריק אותו
         // כ-HTML גולמי. escapeHtml מבטיח שהוא יוצג כטקסט בלבד.
@@ -392,6 +527,7 @@
         document.getElementById("lab-submit").addEventListener("click", async () => {
             const btn = document.getElementById("lab-submit");
             const box = document.getElementById("lab-result");
+            const compareBox = document.getElementById("lab-compare-result");
             const prompt = document.getElementById("lab-input").value.trim();
 
             if (!prompt) {
@@ -401,6 +537,8 @@
 
             btn.disabled = true;
             btn.innerText = "מנתח...";
+            compareBox.classList.add("hidden");
+            compareBox.innerHTML = "";
             box.classList.remove("hidden");
             box.innerHTML = `<p class="text-sm text-slate-500">⏳ הפרומפט נשלח לניתוח. זה לוקח בדרך כלל 5-15 שניות...</p>`;
 
@@ -444,7 +582,10 @@
                     <div class="bg-white border-2 border-blue-500 p-4 rounded-xl">
                         <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
                             <h4 class="font-bold !mt-0 !mb-0">✨ הפרומפט המשוכתב</h4>
-                            <button type="button" onclick="copyOptimized(this)" class="text-xs bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700">העתק</button>
+                            <div class="flex items-center gap-2">
+                                <button type="button" id="lab-compare-btn" onclick="runLiveComparison(this)" class="text-xs bg-slate-900 text-white px-3 py-1.5 rounded-lg hover:bg-slate-800">⚡ הרץ והשווה: לפני ואחרי</button>
+                                <button type="button" onclick="copyOptimized(this)" class="text-xs bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700">העתק</button>
+                            </div>
                         </div>
                         <pre id="lab-optimized" class="bg-slate-800 text-slate-100 p-4 rounded-lg text-xs font-mono whitespace-pre-wrap text-right">${escapeHtml(res.optimizedPrompt)}</pre>
                     </div>` : ''}
@@ -455,6 +596,8 @@
                         <ul class="!mb-0">${res.whatChanged.map(c => `<li>${escapeHtml(c)}</li>`).join('')}</ul>
                     </div>` : ''}
                 `;
+                lastOriginalPrompt = prompt;
+                lastOptimizedPrompt = res.optimizedPrompt || '';
             } catch (err) {
                 box.innerHTML = `<div class="bg-red-50 border-r-4 border-red-500 p-4 rounded text-sm text-red-800">❌ שגיאה בתקשורת מול השרת.</div>`;
             } finally {
@@ -462,6 +605,49 @@
                 btn.innerText = "נתח ושפר את הפרומפט";
             }
         });
+
+        async function runLiveComparison(btn) {
+            if (!lastOriginalPrompt || !lastOptimizedPrompt) return;
+            const compareBox = document.getElementById("lab-compare-result");
+            btn.disabled = true;
+            const origLabel = btn.innerText;
+            btn.innerText = "מריץ השוואה...";
+            compareBox.classList.remove("hidden");
+            compareBox.innerHTML = `<p class="text-sm text-slate-500">⏳ מריץ את הפרומפט המקורי מול המשוכתב במקביל...</p>`;
+
+            try {
+                const response = await fetch("/api/compare-prompts", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        originalPrompt: lastOriginalPrompt,
+                        optimizedPrompt: lastOptimizedPrompt
+                    })
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    compareBox.innerHTML = `<div class="bg-red-50 border-r-4 border-red-500 p-4 rounded text-sm text-red-800">❌ ${escapeHtml(data.error || "שגיאה בהשוואה.")}</div>`;
+                    return;
+                }
+                compareBox.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-red-50/50 border border-red-200 rounded-xl p-4">
+                            <h4 class="font-bold text-red-900 !mt-0 text-sm mb-2">❌ תוצאת הפרומפט המקורי</h4>
+                            <div class="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed">${escapeHtml(data.originalOutput)}</div>
+                        </div>
+                        <div class="bg-green-50/60 border border-green-300 rounded-xl p-4">
+                            <h4 class="font-bold text-green-900 !mt-0 text-sm mb-2">✅ תוצאת הפרומפט המשוכתב</h4>
+                            <div class="text-xs text-slate-800 whitespace-pre-wrap leading-relaxed">${escapeHtml(data.optimizedOutput)}</div>
+                        </div>
+                    </div>
+                `;
+            } catch (e) {
+                compareBox.innerHTML = `<div class="bg-red-50 border-r-4 border-red-500 p-4 rounded text-sm text-red-800">❌ שגיאה בתקשורת מול השרת.</div>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerText = origLabel;
+            }
+        }
 
         function copyOptimized(btn) {
             const text = document.getElementById("lab-optimized").innerText;

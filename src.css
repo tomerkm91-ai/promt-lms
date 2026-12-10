@@ -12,3 +12,18 @@
 .lesson-content li { margin-top: 0.5rem; line-height: 1.7; }
 .lesson-content code { background-color: #f3f4f6; padding: 0.2rem 0.5rem; border-radius: 0.25rem; font-family: monospace; font-size: 0.95em; color: #b91c1c; }
 .tab-btn.active { border-bottom-color: #2563eb; color: #2563eb; font-weight: bold; }
+
+@media print {
+  body * { visibility: hidden; }
+  #certificate-card, #certificate-card * { visibility: visible; }
+  #certificate-card {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: 100%;
+    max-width: 800px;
+    box-shadow: none !important;
+    border-width: 4px !important;
+  }
+  .no-print { display: none !important; }
+}
