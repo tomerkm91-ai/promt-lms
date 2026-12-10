@@ -26,6 +26,9 @@
         .feedback-star input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
         .feedback-star span { font: 2.4rem/1 Arial,sans-serif; color: #92560a; }
         .feedback-star:focus-within { outline: 2px solid #1d4ed8; outline-offset: 1px; border-radius: .4rem; }
+        .lesson-content pre { position: relative; padding-top: 2.25rem !important; }
+        .copy-code-btn { position: absolute; top: 0.45rem; left: 0.5rem; background: #1e293b; color: #f8fafc; font-size: 0.7rem; padding: 0.2rem 0.55rem; border-radius: 0.375rem; border: 1px solid #475569; cursor: pointer; font-family: system-ui, sans-serif; }
+        .copy-code-btn:hover { background: #334155; }
         @media print {
             body * { visibility: hidden; }
             #certificate-card, #certificate-card * { visibility: visible; }
@@ -95,6 +98,7 @@
             <div class="p-6 md:p-8">
                 <div id="untranslated-note" class="hidden mb-5 text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-3" role="note" lang="en" dir="ltr">🌍 This module hasn't been translated into English yet, so it's shown in the original Hebrew.</div>
                 <div id="tab-content-theory" class="tab-panel lesson-content">
+                    <div id="lesson-meta" class="hidden mb-4 flex items-center gap-2 flex-wrap text-xs text-slate-500"></div>
                     <div id="lesson-view"></div>
                 </div>
 
@@ -136,6 +140,11 @@
                         בדיקת הפרומפט
                     </button>
                     <div id="prompt-check-result" class="hidden mt-4 p-4 rounded-lg border text-sm"></div>
+                </div>
+
+                <div class="flex items-center justify-between border-t border-slate-200 mt-8 pt-4 gap-3">
+                    <button type="button" id="prev-mod-btn" onclick="navigateModule(-1)" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed"></button>
+                    <button type="button" id="next-mod-btn" onclick="navigateModule(1)" class="px-4 py-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed"></button>
                 </div>
             </div>
         </section>
@@ -823,7 +832,39 @@
             document.getElementById(`tab-content-${tabName}`).classList.remove('hidden');
         }
 
+        let currentModNum = null;
+
+        function enhanceCodeBlocks(container) {
+            if (!container) return;
+            container.querySelectorAll('pre').forEach(pre => {
+                if (pre.querySelector('.copy-code-btn')) return;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'copy-code-btn';
+                btn.innerText = IS_EN ? '📋 Copy' : '📋 העתק';
+                btn.addEventListener('click', () => {
+                    const clone = pre.cloneNode(true);
+                    clone.querySelectorAll('.copy-code-btn').forEach(b => b.remove());
+                    navigator.clipboard?.writeText(clone.innerText.trim()).then(() => {
+                        btn.innerText = IS_EN ? '✓ Copied' : '✓ הועתק';
+                        setTimeout(() => { btn.innerText = IS_EN ? '📋 Copy' : '📋 העתק'; }, 1600);
+                    });
+                });
+                pre.appendChild(btn);
+            });
+        }
+
+        function navigateModule(delta) {
+            const idx = allModules.findIndex(m => m.moduleNumber === currentModNum);
+            const target = allModules[idx + delta];
+            if (target) {
+                selectModule(target.moduleNumber);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
         function selectModule(num) {
+            currentModNum = num;
             allModules.forEach(m => {
                 const btn = document.getElementById(`mod-btn-${m.moduleNumber}`);
                 if(btn) btn.className = "w-full text-start bg-white p-3.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/30 transition-all block";
@@ -857,13 +898,36 @@
             document.getElementById("untranslated-note").classList.toggle("hidden", !(IS_EN && mod.contentLang !== 'en'));
 
             // טעינת לשונית א - חומר עיוני מהשרת
-            document.getElementById("lesson-view").innerHTML = mod.content;
+            const lessonView = document.getElementById("lesson-view");
+            lessonView.innerHTML = mod.content;
+            enhanceCodeBlocks(lessonView);
+
+            const plainText = (lessonView.innerText || '').trim();
+            const wordCount = plainText ? plainText.split(/\s+/).length : 0;
+            const readMins = Math.max(2, Math.ceil(wordCount / 160));
+            const metaEl = document.getElementById("lesson-meta");
+            metaEl.classList.remove("hidden");
+            metaEl.innerHTML = `
+                <span class="bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-0.5 rounded-full font-semibold">${IS_EN ? `Module ${num}` : `יחידה ${num}`}</span>
+                <span class="bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">⏱️ ${IS_EN ? `~${readMins} min read` : `כ-${readMins} דק׳ קריאה`}</span>
+            `;
+
             document.getElementById("current-module-id").value = num;
             document.getElementById("quiz-title").innerText = T.quizTitle(num);
 
             // לשוניות ב' ו-ג' - מקרי בוחן ותרגול שטח (מגיעים מהשרת)
-            document.getElementById("cases-view").innerHTML = mod.cases;
+            const casesView = document.getElementById("cases-view");
+            casesView.innerHTML = mod.cases;
+            enhanceCodeBlocks(casesView);
             document.getElementById("practice-view").innerHTML = mod.practice;
+
+            const idx = allModules.findIndex(m => m.moduleNumber === num);
+            const prevBtn = document.getElementById("prev-mod-btn");
+            const nextBtn = document.getElementById("next-mod-btn");
+            prevBtn.innerText = IS_EN ? '← Previous Module' : '→ ליחידה הקודמת';
+            nextBtn.innerText = IS_EN ? 'Next Module →' : 'ליחידה הבאה ←';
+            prevBtn.disabled = idx <= 0;
+            nextBtn.disabled = idx < 0 || idx >= allModules.length - 1;
 
             // מבחן ההסמכה נטען מהשרת (התשובות הנכונות לא נחשפות לדפדפן)
             loadQuiz(num);
