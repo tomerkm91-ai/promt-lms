@@ -66,6 +66,7 @@
         <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
             <span class="bg-blue-500/20 text-blue-200 border border-blue-400/30 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">LMS Professional Edition</span>
             <div class="flex items-center gap-2">
+                <button type="button" id="glossary-btn" onclick="openGlossary()" class="px-3 py-1 rounded-full border border-white/20 bg-white/10 hover:bg-white/20 text-xs font-semibold transition-all">🧠 מילון וכרטיסיות</button>
                 <button type="button" id="theme-toggle" onclick="toggleTheme()" class="px-2.5 py-1 rounded-full border border-white/20 bg-white/10 hover:bg-white/20 text-xs transition-all" aria-label="Toggle dark mode">🌙</button>
                 <div id="lang-switch" class="hidden flex gap-1 text-xs" role="group" aria-label="Language / שפה">
                     <button type="button" data-lang="he" lang="he" class="lang-btn px-2.5 py-1 rounded-full border border-white/25 text-white">עברית</button>
@@ -103,7 +104,10 @@
                     <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden" role="progressbar" aria-label="התקדמות בקורס" data-i18n-aria="progAria" id="progress-track">
                         <div id="progress-bar" class="h-full bg-emerald-500 transition-all" style="width:0%"></div>
                     </div>
-                    <p class="text-[11px] text-slate-400 mt-1" data-i18n="progLocal">ההתקדמות נשמרת בדפדפן הזה בלבד.</p>
+                    <div class="flex items-center justify-between gap-2 mt-1 flex-wrap">
+                        <p class="text-[11px] text-slate-400" data-i18n="progLocal">ההתקדמות נשמרת בדפדפן הזה בלבד.</p>
+                        <button type="button" id="reset-local-btn" onclick="resetLocalSession()" class="text-[11px] text-slate-500 hover:text-red-600 underline transition-colors">🔄 החלף משתמש / אפס</button>
+                    </div>
                     <div id="cert-banner" class="hidden mt-3 bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 flex items-center justify-between gap-2 flex-wrap">
                         <span id="cert-banner-text" class="text-xs font-bold text-emerald-900">🎉 כל הכבוד! השלמת את כל המודולים.</span>
                         <button type="button" id="cert-open-btn" onclick="openCertificate()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition-all">🏆 הפק תעודה</button>
@@ -139,6 +143,10 @@
 
                 <div id="tab-content-practice" class="tab-panel lesson-content hidden">
                     <div id="practice-view"></div>
+                    <div class="mt-6 pt-5 border-t border-slate-200">
+                        <label for="module-notes" id="module-notes-label" class="block text-sm font-bold text-slate-800 mb-1.5">📝 ההערות והפרומפטים שלי ליחידה זו (נשמר אוטומטית בדפדפן)</label>
+                        <textarea id="module-notes" rows="3" oninput="saveModuleNote()" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none transition" placeholder="רשמו כאן תובנות, תבניות שניסיתם או שאלות להמשך..."></textarea>
+                    </div>
                 </div>
 
                 <div id="quiz-area" class="border-t border-slate-200 mt-12 pt-8">
@@ -166,7 +174,11 @@
                     <h3 class="text-xl font-bold text-slate-900 mb-2 flex items-center gap-2" data-i18n="ppTitle">✍️ תרגול כתיבת פרומפט אישי</h3>
                     <p class="text-sm text-slate-600 mb-4" data-i18n="ppText">בחרו אחד משלושת התרחישים, כתבו פרומפט מהונדס משלכם על בסיסו, ולחצו על "בדיקת הפרומפט" לקבלת משוב אוטומטי מיידי.</p>
                     <div id="prompt-scenarios" class="grid sm:grid-cols-3 gap-3 mb-4"></div>
-                    <textarea id="student-prompt-input" rows="6" class="w-full p-3 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none transition" placeholder="כתבו כאן את הפרומפט המהונדס שלכם..." data-i18n-placeholder="ppPh"></textarea>
+                    <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
+                        <div id="live-prompt-pills" class="flex items-center gap-1.5 flex-wrap text-[11px]"></div>
+                        <button type="button" id="insert-template-btn" onclick="insertPromptTemplate()" class="text-xs text-blue-700 hover:underline font-semibold">🧱 הכנס תבנית 5 רכיבים</button>
+                    </div>
+                    <textarea id="student-prompt-input" rows="6" oninput="updateLivePromptMeter()" class="w-full p-3 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none transition" placeholder="כתבו כאן את הפרומפט המהונדס שלכם..." data-i18n-placeholder="ppPh"></textarea>
                     <button type="button" id="check-prompt-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-lg mt-4 shadow-md transition-all" data-i18n="ppBtn">
                         בדיקת הפרומפט
                     </button>
@@ -267,6 +279,27 @@
         <span data-i18n="footerCopy">© 2026 תומר משולם (Tomer Meshulam) - כל הזכויות שמורות | קורס הבנת כלי ה-AI | מערכת LMS מוסמכת רמת Master</span>
         <div class="mt-2"><a href="/privacy" class="underline hover:text-slate-600" data-i18n="footerPrivacy">מדיניות פרטיות</a></div>
     </footer>
+
+    <!-- 🧠 מודאל מילון מונחים וכרטיסיות תרגול -->
+    <div id="glossary-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-200">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 mb-4">
+                <h2 id="glossary-title" class="text-lg font-extrabold text-slate-900">🧠 מילון מונחים וכרטיסיות תרגול</h2>
+                <button type="button" onclick="closeGlossary()" class="text-slate-500 hover:text-slate-800 text-sm font-bold px-2 py-1">✕</button>
+            </div>
+            <div id="flashcard-box" onclick="flipFlashcard()" class="cursor-pointer select-none bg-slate-50 border-2 border-blue-200 hover:border-blue-400 rounded-2xl p-6 min-h-[190px] flex flex-col justify-center items-center text-center transition-all">
+                <span id="fc-side-label" class="text-[11px] font-bold uppercase tracking-wider text-blue-600 mb-2"></span>
+                <div id="fc-term" class="text-2xl font-extrabold text-slate-900 mb-2"></div>
+                <p id="fc-desc" class="text-sm text-slate-600 leading-relaxed hidden"></p>
+                <span id="fc-hint" class="text-xs text-slate-400 mt-3"></span>
+            </div>
+            <div class="flex items-center justify-between mt-4 gap-2">
+                <button type="button" id="fc-prev" onclick="moveFlashcard(-1)" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold hover:bg-slate-50">→ הקודם</button>
+                <span id="fc-counter" class="text-xs font-mono text-slate-500">1 / 10</span>
+                <button type="button" id="fc-next" onclick="moveFlashcard(1)" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">הבא ←</button>
+            </div>
+        </div>
+    </div>
 
     <!-- 🏆 מודאל תעודת הסמכה -->
     <div id="certificate-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="cert-title">
@@ -831,6 +864,8 @@
                 renderProgress();
                 const searchInput = document.getElementById("module-search");
                 if (searchInput) searchInput.placeholder = IS_EN ? "🔍 Search topic, tool or module..." : "🔍 חפש נושא, כלי או יחידה...";
+                const resetBtn = document.getElementById("reset-local-btn");
+                if (resetBtn) resetBtn.innerText = IS_EN ? "🔄 Switch user / Reset" : "🔄 החלף משתמש / אפס";
                 try {
                     const lastMod = Number(localStorage.getItem('lms-last-module'));
                     const target = allModules.find(m => m.moduleNumber === lastMod && !m.locked && !m.comingSoon);
@@ -872,6 +907,28 @@
 
         let currentModNum = null;
 
+        async function resetLocalSession() {
+            const msg = IS_EN
+                ? 'Clear your saved name, progress, and notes from this browser?'
+                : 'למחוק את השם, ההתקדמות וההערות השמורים בדפדפן זה?';
+            if (!window.confirm(msg)) return;
+            try {
+                localStorage.removeItem(NAME_KEY);
+                localStorage.removeItem(PROGRESS_KEY);
+                localStorage.removeItem(NOTES_KEY);
+                localStorage.removeItem('lms-last-module');
+            } catch (e) { }
+            try { await apiFetch('/api/auth/logout', { method: 'POST' }); } catch (e) { }
+            const nameInput = document.getElementById('student-name');
+            if (nameInput) nameInput.value = '';
+            const notesInput = document.getElementById('module-notes');
+            if (notesInput) notesInput.value = '';
+            currentModNum = null;
+            document.getElementById('content-area').classList.add('hidden');
+            document.getElementById('placeholder-area').classList.remove('hidden');
+            renderProgress();
+        }
+
         function applyTheme(theme) {
             const isDark = theme === 'dark';
             document.documentElement.classList.toggle('dark', isDark);
@@ -902,6 +959,72 @@
             const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
             bar.style.width = pct + '%';
         }, { passive: true });
+
+        // --- מילון וכרטיסיות תרגול אינטראקטיביות ---
+        const GLOSSARY_CARDS = [
+            { term: 'Token (טוקן)', he: 'יחידת הטקסט הקטנה ביותר שמודל השפה מעבד (מילה, חלק ממילה או תו). בעברית מילה מתפרקת לרוב ל-2–4 טוקנים.', en: 'The smallest unit of text processed by an LLM (a word, subword, or character).' },
+            { term: 'Context Window (חלון הקשר)', he: 'כמות הטקסט המקסימלית (הפרומפט + ההיסטוריה + התשובה) שהמודל מסוגל "לזכור" בשיחה אחת.', en: 'The maximum amount of text (prompt + history + output) an LLM can hold in memory at once.' },
+            { term: 'Delimiters (מפרידים)', he: 'סימנים כמו """ או <text> שמפרידים בין ההוראות שלך לבין הטקסט הגולמי לעיבוד, ומונעים בלבול.', en: 'Markers like """ or <text> that clearly separate your instructions from raw input data.' },
+            { term: 'Few-shot Prompting', he: 'מתן 2–4 דוגמאות של קלט ופלט בתוך הפרומפט כדי להכתיב למודל סגנון ומבנה קשיח.', en: 'Providing 2–4 input/output examples inside the prompt to teach the model a strict pattern.' },
+            { term: 'Chain of Thought (CoT)', he: 'בקשה מהמודל לחשוב "שלב אחר שלב" לפני התשובה הסופית — מפחיתה הזיות ומשפרת לוגיקה ומתמטיקה.', en: 'Asking the model to reason step-by-step before giving the final answer.' },
+            { term: 'Hallucination (הזיה)', he: 'תשובה שהמודל ממציא בביטחון מלא (עובדה שגויה, ציטוט בדוי או קישור לא קיים).', en: 'A confident-sounding but fabricated or false statement generated by an AI model.' },
+            { term: 'Grounding (עיגון במקור)', he: 'הנחיית המודל לענות אך ורק מתוך מסמך מצורף ולצטט ממנו, במקום להסתמך על הזיכרון.', en: 'Instructing the model to answer strictly from provided source text with exact quotes.' },
+            { term: 'Temperature (טמפרטורה)', he: 'פרמטר השולט ברמת היצירתיות והגיוון (0 = מדויק ועקבי לקוד/נתונים; 0.8 = יצירתי).', en: 'A setting controlling randomness (0 = deterministic for code/data; higher = more creative).' },
+            { term: 'MCP (Model Context Protocol)', he: 'פרוטוקול פתוח שמאפשר למודלי AI להתחבר לכלים ומסדי נתונים חיצוניים בצורה אחידה.', en: 'An open protocol connecting AI models to external tools, files, and databases.' },
+            { term: 'Skill (יכולת ארוזה)', he: 'חבילה שמורה של הוראות עבודה ונהלים שהסוכן טוען ומפעיל באופן חזרתי בלי להסביר מחדש בכל שיחה.', en: 'A reusable, packaged set of instructions and workflows an agent can load on demand.' }
+        ];
+        let fcIndex = 0;
+        let fcFlipped = false;
+        function renderFlashcard() {
+            const card = GLOSSARY_CARDS[fcIndex];
+            document.getElementById('fc-term').innerText = card.term;
+            const desc = document.getElementById('fc-desc');
+            desc.innerText = IS_EN ? card.en : card.he;
+            desc.classList.toggle('hidden', !fcFlipped);
+            document.getElementById('fc-side-label').innerText = fcFlipped ? (IS_EN ? 'Definition' : 'הסבר') : (IS_EN ? 'Term' : 'מושג');
+            document.getElementById('fc-hint').innerText = fcFlipped
+                ? (IS_EN ? 'Click card to hide' : 'לחץ על הכרטיסייה להסתרה')
+                : (IS_EN ? 'Click card to reveal definition' : 'לחץ על הכרטיסייה לחשיפת ההסבר');
+            document.getElementById('fc-counter').innerText = `${fcIndex + 1} / ${GLOSSARY_CARDS.length}`;
+        }
+        function openGlossary() {
+            fcFlipped = false;
+            document.getElementById('glossary-title').innerText = IS_EN ? '🧠 AI Glossary & Flashcards' : '🧠 מילון מונחים וכרטיסיות תרגול';
+            document.getElementById('fc-prev').innerText = IS_EN ? '← Prev' : '→ הקודם';
+            document.getElementById('fc-next').innerText = IS_EN ? 'Next →' : 'הבא ←';
+            renderFlashcard();
+            document.getElementById('glossary-modal').classList.remove('hidden');
+        }
+        function closeGlossary() { document.getElementById('glossary-modal').classList.add('hidden'); }
+        function flipFlashcard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+        function moveFlashcard(delta) {
+            fcIndex = (fcIndex + delta + GLOSSARY_CARDS.length) % GLOSSARY_CARDS.length;
+            fcFlipped = false;
+            renderFlashcard();
+        }
+
+        // --- מחברת הערות אישית לכל יחידה ---
+        const NOTES_KEY = 'lms-notes-v1';
+        function loadModuleNote(num) {
+            const el = document.getElementById('module-notes');
+            if (!el) return;
+            try {
+                const all = JSON.parse(localStorage.getItem(NOTES_KEY) || '{}');
+                el.value = all[num] || '';
+            } catch (e) { el.value = ''; }
+            document.getElementById('module-notes-label').innerText = IS_EN
+                ? '📝 My notes & prompts for this module (saved locally)'
+                : '📝 ההערות והפרומפטים שלי ליחידה זו (נשמר אוטומטית בדפדפן)';
+            el.placeholder = IS_EN ? 'Write takeaways, prompts you tested, or follow-up questions...' : 'רשמו כאן תובנות, תבניות שניסיתם או שאלות להמשך...';
+        }
+        function saveModuleNote() {
+            if (!currentModNum) return;
+            try {
+                const all = JSON.parse(localStorage.getItem(NOTES_KEY) || '{}');
+                all[currentModNum] = document.getElementById('module-notes').value;
+                localStorage.setItem(NOTES_KEY, JSON.stringify(all));
+            } catch (e) { }
+        }
 
         function enhanceCodeBlocks(container) {
             if (!container) return;
@@ -1004,6 +1127,7 @@
 
             // תרגול כתיבת פרומפט אישי - זמין החל ממודול 3
             renderPromptPractice(mod.promptScenarios);
+            loadModuleNote(num);
 
             // תמיד נחזיר ללשונית הראשונה בעת החלפת מודול
             switchTab('theory');
@@ -1184,12 +1308,14 @@
 
             document.getElementById("student-prompt-input").value = "";
             document.getElementById("prompt-check-result").classList.add("hidden");
+            updateLivePromptMeter();
 
             if (!scenarios || scenarios.length === 0) {
                 area.classList.add("hidden");
                 return;
             }
             area.classList.remove("hidden");
+            document.getElementById("insert-template-btn").innerText = IS_EN ? "🧱 Insert 5-part template" : "🧱 הכנס תבנית 5 רכיבים";
 
             document.getElementById("prompt-scenarios").innerHTML = scenarios.map((s, i) => `
                 <label class="block p-3 bg-slate-50 border border-slate-200 rounded-lg text-sm cursor-pointer hover:border-blue-400 transition-all">
@@ -1221,7 +1347,31 @@
             const tooShort = wordCount < 15;
             const isGood = found >= 4 && !tooShort;
 
-            return { isGood, missing, tooShort, wordCount, found, total: components.length };
+            return { isGood, missing, tooShort, wordCount, found, total: components.length, components };
+        }
+
+        function updateLivePromptMeter() {
+            const container = document.getElementById("live-prompt-pills");
+            if (!container) return;
+            const text = document.getElementById("student-prompt-input").value;
+            const res = evaluatePromptQuality(text);
+            const missingSet = new Set(res.missing);
+            container.innerHTML = res.components.map(c => {
+                const ok = !missingSet.has(c.label);
+                const cls = ok
+                    ? "bg-emerald-100 text-emerald-800 border-emerald-300 font-bold"
+                    : "bg-slate-100 text-slate-500 border-slate-200";
+                return `<span class="px-2 py-0.5 rounded-full border ${cls}">${ok ? '✓' : '○'} ${escapeHtml(c.label)}</span>`;
+            }).join('') + `<span class="text-slate-500 font-mono ms-1">${res.found}/${res.total}</span>`;
+        }
+
+        function insertPromptTemplate() {
+            const input = document.getElementById("student-prompt-input");
+            input.value = IS_EN
+                ? "[Role]: Act as an expert...\n[Context]: We are working on...\n[Objective]: Create/Analyze...\n[Constraints]: Maximum 150 words, do not invent facts.\n[Output Format]: Markdown table."
+                : "[תפקיד]: פעל כמומחה ב...\n[הקשר]: אנחנו עובדים על...\n[משימה]: כתוב / נתח...\n[מגבלות]: עד 150 מילים, אל תמציא עובדות.\n[פורמט פלט]: טבלה מסודרת.";
+            updateLivePromptMeter();
+            input.focus();
         }
 
         document.getElementById("check-prompt-btn").addEventListener("click", () => {
@@ -1284,6 +1434,8 @@
                 renderProgress();
                 const searchInput = document.getElementById("module-search");
                 if (searchInput) searchInput.placeholder = IS_EN ? "🔍 Search topic, tool or module..." : "🔍 חפש נושא, כלי או יחידה...";
+                const resetBtn = document.getElementById("reset-local-btn");
+                if (resetBtn) resetBtn.innerText = IS_EN ? "🔄 Switch user / Reset" : "🔄 החלף משתמש / אפס";
                 try {
                     const lastMod = Number(localStorage.getItem('lms-last-module'));
                     const target = allModules.find(m => m.moduleNumber === lastMod && !m.locked && !m.comingSoon);
