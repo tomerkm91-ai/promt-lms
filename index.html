@@ -112,6 +112,7 @@
                         <span id="cert-banner-text" class="text-xs font-bold text-emerald-900">🎉 כל הכבוד! השלמת את כל המודולים.</span>
                         <button type="button" id="cert-open-btn" onclick="openCertificate()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition-all">🏆 הפק תעודה</button>
                     </div>
+                    <div id="achievements-row" class="mt-3 flex items-center gap-1.5 flex-wrap" title="הישגים"></div>
                 </div>
                 <div class="mb-3">
                     <input type="search" id="module-search" oninput="filterModules(this.value)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 outline-none transition" placeholder="🔍 חפש נושא, כלי או יחידה...">
@@ -280,26 +281,48 @@
         <div class="mt-2"><a href="/privacy" class="underline hover:text-slate-600" data-i18n="footerPrivacy">מדיניות פרטיות</a></div>
     </footer>
 
-    <!-- 🧠 מודאל מילון מונחים וכרטיסיות תרגול -->
+    <!-- 🧠 מודאל מילון מונחים וכרטיסיות תרגול + אתגר תקן את הפרומפט -->
     <div id="glossary-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
         <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-200">
             <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 mb-4">
                 <h2 id="glossary-title" class="text-lg font-extrabold text-slate-900">🧠 מילון מונחים וכרטיסיות תרגול</h2>
                 <button type="button" onclick="closeGlossary()" class="text-slate-500 hover:text-slate-800 text-sm font-bold px-2 py-1">✕</button>
             </div>
-            <div id="flashcard-box" onclick="flipFlashcard()" class="cursor-pointer select-none bg-slate-50 border-2 border-blue-200 hover:border-blue-400 rounded-2xl p-6 min-h-[190px] flex flex-col justify-center items-center text-center transition-all">
-                <span id="fc-side-label" class="text-[11px] font-bold uppercase tracking-wider text-blue-600 mb-2"></span>
-                <div id="fc-term" class="text-2xl font-extrabold text-slate-900 mb-2"></div>
-                <p id="fc-desc" class="text-sm text-slate-600 leading-relaxed hidden"></p>
-                <span id="fc-hint" class="text-xs text-slate-400 mt-3"></span>
+            <div class="flex gap-2 mb-4 text-xs">
+                <button type="button" id="gm-tab-cards" onclick="setGlossaryTab('cards')" class="flex-1 py-2 rounded-xl font-bold bg-blue-600 text-white">📖 כרטיסיות</button>
+                <button type="button" id="gm-tab-game" onclick="setGlossaryTab('game')" class="flex-1 py-2 rounded-xl font-bold bg-slate-100 text-slate-700">🎮 תקן את הפרומפט</button>
             </div>
-            <div class="flex items-center justify-between mt-4 gap-2">
-                <button type="button" id="fc-prev" onclick="moveFlashcard(-1)" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold hover:bg-slate-50">→ הקודם</button>
-                <span id="fc-counter" class="text-xs font-mono text-slate-500">1 / 10</span>
-                <button type="button" id="fc-next" onclick="moveFlashcard(1)" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">הבא ←</button>
+            <div id="gm-panel-cards">
+                <div id="flashcard-box" onclick="flipFlashcard()" class="cursor-pointer select-none bg-slate-50 border-2 border-blue-200 hover:border-blue-400 rounded-2xl p-6 min-h-[190px] flex flex-col justify-center items-center text-center transition-all">
+                    <span id="fc-side-label" class="text-[11px] font-bold uppercase tracking-wider text-blue-600 mb-2"></span>
+                    <div id="fc-term" class="text-2xl font-extrabold text-slate-900 mb-2"></div>
+                    <p id="fc-desc" class="text-sm text-slate-600 leading-relaxed hidden"></p>
+                    <span id="fc-hint" class="text-xs text-slate-400 mt-3"></span>
+                </div>
+                <div class="flex items-center justify-between mt-4 gap-2">
+                    <button type="button" id="fc-prev" onclick="moveFlashcard(-1)" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold hover:bg-slate-50">→ הקודם</button>
+                    <span id="fc-counter" class="text-xs font-mono text-slate-500">1 / 10</span>
+                    <button type="button" id="fc-next" onclick="moveFlashcard(1)" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">הבא ←</button>
+                </div>
+            </div>
+            <div id="gm-panel-game" class="hidden space-y-3">
+                <div class="bg-red-50 border border-red-200 rounded-xl p-3 text-sm">
+                    <div id="game-label-bad" class="text-[11px] font-bold text-red-700 mb-1">❌ הפרומפט השבור:</div>
+                    <div id="game-bad-prompt" class="font-semibold text-slate-800"></div>
+                </div>
+                <div id="game-options" class="space-y-2"></div>
+                <div id="game-feedback" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+                <div class="flex items-center justify-between pt-2">
+                    <span id="game-score" class="text-xs font-mono text-slate-500"></span>
+                    <button type="button" id="game-next-btn" onclick="nextChallenge()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">אתגר הבא ←</button>
+                </div>
             </div>
         </div>
     </div>
+
+    <!-- הודעת הישג חדש + קנבס קונפטי -->
+    <div id="achievement-toast" class="hidden fixed bottom-5 left-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-blue-500/40 text-xs font-bold flex items-center gap-2"></div>
+    <canvas id="confetti-canvas" class="hidden fixed inset-0 pointer-events-none z-50"></canvas>
 
     <!-- 🏆 מודאל תעודת הסמכה -->
     <div id="certificate-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="cert-title">
@@ -817,6 +840,10 @@
                     : '🎉 כל הכבוד! השלמת את כל המודולים.';
                 document.getElementById("cert-open-btn").innerText = IS_EN ? '🏆 Get Certificate' : '🏆 הפק תעודה';
             }
+            if (done >= 1) unlockAchievement('first');
+            if (done >= 8) unlockAchievement('halfway');
+            if (total > 0 && done >= total) unlockAchievement('master');
+            renderAchievements();
 
             allModules.forEach(m => {
                 const badge = document.getElementById(`mod-status-${m.moduleNumber}`);
@@ -989,11 +1016,166 @@
         }
         function openGlossary() {
             fcFlipped = false;
-            document.getElementById('glossary-title').innerText = IS_EN ? '🧠 AI Glossary & Flashcards' : '🧠 מילון מונחים וכרטיסיות תרגול';
+            unlockAchievement('glossary');
+            document.getElementById('glossary-title').innerText = IS_EN ? '🧠 AI Glossary & Prompt Game' : '🧠 מילון, כרטיסיות ואתגר פרומפטים';
+            document.getElementById('gm-tab-cards').innerText = IS_EN ? '📖 Flashcards' : '📖 כרטיסיות';
+            document.getElementById('gm-tab-game').innerText = IS_EN ? '🎮 Fix the Prompt' : '🎮 תקן את הפרומפט';
             document.getElementById('fc-prev').innerText = IS_EN ? '← Prev' : '→ הקודם';
             document.getElementById('fc-next').innerText = IS_EN ? 'Next →' : 'הבא ←';
+            setGlossaryTab('cards');
             renderFlashcard();
             document.getElementById('glossary-modal').classList.remove('hidden');
+        }
+        function setGlossaryTab(tab) {
+            const isGame = tab === 'game';
+            document.getElementById('gm-panel-cards').classList.toggle('hidden', isGame);
+            document.getElementById('gm-panel-game').classList.toggle('hidden', !isGame);
+            document.getElementById('gm-tab-cards').className = !isGame ? 'flex-1 py-2 rounded-xl font-bold bg-blue-600 text-white' : 'flex-1 py-2 rounded-xl font-bold bg-slate-100 text-slate-700';
+            document.getElementById('gm-tab-game').className = isGame ? 'flex-1 py-2 rounded-xl font-bold bg-blue-600 text-white' : 'flex-1 py-2 rounded-xl font-bold bg-slate-100 text-slate-700';
+            if (isGame) renderChallenge();
+        }
+        const PROMPT_CHALLENGES = [
+            {
+                badHe: '״תכתוב לי מייל ללקוח על המוצר החדש״',
+                badEn: '"Write an email to a customer about our new product"',
+                optionsHe: [
+                    { text: 'פעל כמנהל מכירות B2B. כתוב מייל עד 90 מילים למנהל רכש על השקת מערכת CRM, בטון ענייני עם קריאה לשיחת היכרות.', ok: true, why: 'מצוין! יש כאן Role, קהל יעד, מגבלת אורך ו-CTA ברור.' },
+                    { text: 'תכתוב לי מייל ממש טוב ויפה בבקשה ללקוח.', ok: false, why: 'עדיין חסרים הקשר, קהל יעד, אורך ומגבלות.' },
+                    { text: 'כתוב מייל של 2000 מילים בלי שום פרטים.', ok: false, why: 'ארוך מדי ומעורפל — ייצר טקסט גנרי.' }
+                ],
+                optionsEn: [
+                    { text: 'Act as a B2B sales lead. Write a <90-word email to a procurement manager introducing our CRM, ending with a 15-min call CTA.', ok: true, why: 'Great! Includes Role, audience, length constraint, and clear CTA.' },
+                    { text: 'Please write a really nice email to a customer.', ok: false, why: 'Still missing audience, context, length, and format.' },
+                    { text: 'Write a 2000-word email with no details.', ok: false, why: 'Too long and vague — produces generic fluff.' }
+                ]
+            },
+            {
+                badHe: '״סכם לי את המאמר הזה: [טקסט]״',
+                badEn: '"Summarize this article: [text]"',
+                optionsHe: [
+                    { text: 'סכם את הטקסט שבתוך <article> ב-3 נקודות בלבד עבור מנכ"ל, ואל תוסיף מידע שלא מופיע במקור.', ok: true, why: 'מדויק! יש Delimiters (<article>), קהל יעד, פורמט ומגבלת הזיות.' },
+                    { text: 'סכם מהר ובלי מפרידים.', ok: false, why: 'בלי מפרידים ופורמט המודל עלול להתבלבל או להאריך.' },
+                    { text: 'סכם את המאמר ותמציא נתונים אם חסר.', ok: false, why: 'הזמנה ישירה להזיות (Hallucinations)!' }
+                ],
+                optionsEn: [
+                    { text: 'Summarize the text inside <article> tags in 3 bullets for a CEO, using only facts explicitly in the text.', ok: true, why: 'Spot on! Uses delimiters, audience, format, and grounding.' },
+                    { text: 'Summarize fast without delimiters.', ok: false, why: 'No delimiters or format leaves too much room for drift.' },
+                    { text: 'Summarize and invent missing numbers.', ok: false, why: 'That invites hallucinations!' }
+                ]
+            },
+            {
+                badHe: '״יש לי באג בקוד, תתקן״',
+                badEn: '"My code has a bug, fix it"',
+                optionsHe: [
+                    { text: 'פעל כמתכנת בכיר. להלן הקוד ב-<code>, הודעת השגיאה ב-<error>. אתר את הסיבה, הצג שורה מתוקנת והסבר קצר.', ok: true, why: 'מעולה! נותן הקשר מלא (קוד + שגיאה) ומגדיר פורמט פלט ברור.' },
+                    { text: 'תנחש מה הבאג שלי בלי שאדביק קוד.', ok: false, why: 'בלי הקוד והשגיאה המודל רק ינחש.' },
+                    { text: 'שכתב את כל הפרויקט מחדש ב-Java.', ok: false, why: 'משנה שפה וזורק את כל ההקשר.' }
+                ],
+                optionsEn: [
+                    { text: 'Act as a senior engineer. Code is in <code> and error in <error>. Find root cause, show fixed lines, and explain briefly.', ok: true, why: 'Great! Provides full context (code + error) and clear output format.' },
+                    { text: 'Guess my bug without seeing the code.', ok: false, why: 'Without code and error logs, the model can only guess.' },
+                    { text: 'Rewrite the whole project in Java.', ok: false, why: 'Unnecessary rewrite that ignores the context.' }
+                ]
+            }
+        ];
+        let gameIdx = 0;
+        let gamePoints = 0;
+        function renderChallenge() {
+            const ch = PROMPT_CHALLENGES[gameIdx];
+            document.getElementById('game-label-bad').innerText = IS_EN ? '❌ Broken Prompt:' : '❌ הפרומפט השבור:';
+            document.getElementById('game-bad-prompt').innerText = IS_EN ? ch.badEn : ch.badHe;
+            document.getElementById('game-next-btn').innerText = IS_EN ? 'Next Challenge →' : 'אתגר הבא ←';
+            document.getElementById('game-score').innerText = (IS_EN ? 'Score: ' : 'ניקוד: ') + gamePoints;
+            document.getElementById('game-feedback').classList.add('hidden');
+            const opts = IS_EN ? ch.optionsEn : ch.optionsHe;
+            document.getElementById('game-options').innerHTML = opts.map((o, i) => `
+                <button type="button" onclick="answerChallenge(${i})" class="w-full text-start p-3 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 text-xs font-medium transition-all">${escapeHtml(o.text)}</button>
+            `).join('');
+        }
+        function answerChallenge(i) {
+            const ch = PROMPT_CHALLENGES[gameIdx];
+            const opt = (IS_EN ? ch.optionsEn : ch.optionsHe)[i];
+            const fb = document.getElementById('game-feedback');
+            fb.classList.remove('hidden');
+            if (opt.ok) {
+                gamePoints += 10;
+                fb.className = 'p-3 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-900 border border-emerald-200';
+                fb.innerText = '✅ ' + opt.why;
+                document.getElementById('game-score').innerText = (IS_EN ? 'Score: ' : 'ניקוד: ') + gamePoints;
+            } else {
+                fb.className = 'p-3 rounded-xl text-xs font-medium bg-amber-50 text-amber-900 border border-amber-200';
+                fb.innerText = '⚠️ ' + opt.why;
+            }
+        }
+        function nextChallenge() {
+            gameIdx = (gameIdx + 1) % PROMPT_CHALLENGES.length;
+            renderChallenge();
+        }
+
+        // --- הישגים (Badges) + קונפטי ---
+        const ACHIEVEMENTS_KEY = 'lms-achievements-v1';
+        const ACHIEVEMENT_DEFS = [
+            { id: 'first', icon: '🌱', he: 'צעד ראשון', en: 'First Step' },
+            { id: 'glossary', icon: '🧠', he: 'חוקר מונחים', en: 'Term Explorer' },
+            { id: 'prompter', icon: '✍️', he: 'מהנדס פרומפטים', en: 'Prompt Builder' },
+            { id: 'halfway', icon: '🔥', he: 'חצי דרך (8+)', en: 'Halfway (8+)' },
+            { id: 'master', icon: '🎓', he: 'AI Master', en: 'AI Master' }
+        ];
+        function getUnlockedAchievements() {
+            try { return JSON.parse(localStorage.getItem(ACHIEVEMENTS_KEY) || '[]'); } catch (e) { return []; }
+        }
+        function renderAchievements() {
+            const row = document.getElementById('achievements-row');
+            if (!row) return;
+            const unlocked = new Set(getUnlockedAchievements());
+            row.innerHTML = ACHIEVEMENT_DEFS.map(a => {
+                const ok = unlocked.has(a.id);
+                const cls = ok ? 'bg-blue-50 text-blue-800 border-blue-200 font-bold' : 'bg-slate-100 text-slate-400 border-slate-200 opacity-60';
+                return `<span class="text-[10px] px-2 py-0.5 rounded-full border ${cls}">${a.icon} ${IS_EN ? a.en : a.he}</span>`;
+            }).join('');
+        }
+        function unlockAchievement(id) {
+            const unlocked = getUnlockedAchievements();
+            if (unlocked.includes(id)) return;
+            unlocked.push(id);
+            try { localStorage.setItem(ACHIEVEMENTS_KEY, JSON.stringify(unlocked)); } catch (e) { }
+            renderAchievements();
+            const def = ACHIEVEMENT_DEFS.find(a => a.id === id);
+            const toast = document.getElementById('achievement-toast');
+            if (def && toast) {
+                toast.innerText = `${def.icon} ${IS_EN ? 'Achievement unlocked: ' + def.en : 'הישג חדש נפתח: ' + def.he}!`;
+                toast.classList.remove('hidden');
+                setTimeout(() => toast.classList.add('hidden'), 3200);
+            }
+        }
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            if (!canvas || !canvas.getContext) return;
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            canvas.classList.remove('hidden');
+            const ctx = canvas.getContext('2d');
+            const colors = ['#2563eb', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
+            const pieces = Array.from({ length: 70 }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * 120,
+                r: 4 + Math.random() * 5,
+                vy: 3 + Math.random() * 4,
+                vx: (Math.random() - 0.5) * 3,
+                c: colors[Math.floor(Math.random() * colors.length)]
+            }));
+            let frames = 0;
+            function step() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx; p.y += p.vy;
+                    ctx.fillStyle = p.c;
+                    ctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
+                });
+                if (++frames < 90) requestAnimationFrame(step);
+                else { ctx.clearRect(0, 0, canvas.width, canvas.height); canvas.classList.add('hidden'); }
+            }
+            requestAnimationFrame(step);
         }
         function closeGlossary() { document.getElementById('glossary-modal').classList.add('hidden'); }
         function flipFlashcard() { fcFlipped = !fcFlipped; renderFlashcard(); }
@@ -1387,6 +1569,7 @@
 
             const result = evaluatePromptQuality(text);
             if (result.isGood) {
+                unlockAchievement('prompter');
                 resultBox.className = "mt-4 p-4 rounded-lg border text-sm bg-green-50 text-green-800 border-green-200";
                 resultBox.innerHTML = T.ppGood(result.found, result.total, result.wordCount);
             } else {
@@ -1431,6 +1614,7 @@
                 }
 
                 recordResult(moduleNumber, res.score, res.passed);
+                if (res.passed) launchConfetti();
                 renderProgress();
                 const searchInput = document.getElementById("module-search");
                 if (searchInput) searchInput.placeholder = IS_EN ? "🔍 Search topic, tool or module..." : "🔍 חפש נושא, כלי או יחידה...";

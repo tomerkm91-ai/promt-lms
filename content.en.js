@@ -13,20 +13,47 @@ const modules = {
         title: 'AI Foundations',
         description: 'What a language model is, how AI "thinks", and the golden rules.',
         content: `<h3>📘 Lesson 1: A Deep Introduction to LLMs and Core Principles</h3>
-                  <p>A Large Language Model (LLM) is an artificial neural network trained on enormous amounts of text. The model does not understand meaning the way a human does. Instead, at every moment it calculates a distribution of possible next tokens, based on the context you gave it.</p>
+                  <p>A Large Language Model (<b>LLM</b>) is an artificial neural network trained on enormous amounts of text. Start with the key mental model: an LLM is <b>not</b> a search engine and does not "understand" meaning the way a human does — at every step it predicts the next token (word piece) with the highest probability based on the context you provided.</p>
 
-                  <h4>💡 How it works: tokenization and context</h4>
-                  <p>When you type text, the model breaks it into small units called <b>tokens</b> (a word, part of a word or a single character). The model uses a mechanism called Attention to work out which words in the text are most relevant to each other.</p>
-
-                  <h4>🌟 The three golden rules of professional prompting:</h4>
+                  <h4>💡 How It Works: Tokenization, Context Window, System vs. User &amp; Web Grounding</h4>
                   <ul>
-                      <li><b>1. Clarity and specificity:</b> Avoid vague requests like "write me something about marketing". Instead: "Write a 100-word Facebook marketing post whose goal is to sell a digital course to young mothers".</li>
-                      <li><b>2. Rich context:</b> Give the model background. Who are you? What is the goal? Which platform? For example: "I'm a business consultant preparing a presentation for CEOs...".</li>
-                      <li><b>3. Separate the data (Delimiters):</b> Use special markers such as <code>"""</code>, <code>---</code> or XML tags like <code>&lt;text&gt;</code> to clearly separate your instructions from the text the model needs to process.</li>
+                      <li><b>Tokens:</b> The model splits text into small pieces rather than whole words (roughly 3–4 English characters per token, while non-English languages often use 2–4 tokens per word).</li>
+                      <li><b>Context Window:</b> The model's temporary "workbench" — the total text (your prompt + chat history + response) it can keep in mind at once. When a chat grows too long, the model starts forgetting the beginning, so open a fresh chat when switching topics.</li>
+                      <li><b>System Prompt vs. User Prompt:</b> The <i>System Prompt</i> sets persistent background rules ("Always answer concisely"), while the <i>User Prompt</i> is your specific request right now.</li>
+                      <li><b>Knowledge Cutoff vs. Web Grounding:</b> Without live search enabled, a model only knows up to its training cutoff. For current prices, news, or laws, make sure Web Search is turned on.</li>
                   </ul>
 
-                  <div style="background-color:#f0fdf4; border-left:4px solid #16a34a; padding:10px; margin-top:15px; border-radius:4px;">
-                      <b>🏋️ Try it yourself:</b> Open ChatGPT or Claude and write a prompt asking for a summary of an article. Use the tags <code>&lt;article&gt;[paste the article here]&lt;/article&gt;</code> and tell the model to return only the 3 most important key points.
+                  <h4>🌟 The Three Golden Rules of Professional Prompting</h4>
+                  <ul>
+                      <li><b>1. Clarity and specificity:</b> Avoid vague requests like "write about marketing". Specify target audience, goal, length, and tone.</li>
+                      <li><b>2. Rich context:</b> Give background. Who are you? Who is the output for? What have you already tried?</li>
+                      <li><b>3. Separate data with Delimiters:</b> Use markers like <code>"""</code>, <code>---</code>, or XML tags such as <code>&lt;article&gt;</code> to cleanly separate your instructions from raw text.</li>
+                  </ul>
+
+                  <h4>🆚 Live Comparison: Before &amp; After</h4>
+                  <div style="background-color:#fef2f2; border-left:4px solid #dc2626; padding:10px; margin-bottom:10px; border-radius:4px;">
+                      <b>❌ Weak prompt:</b> "Summarize this article" -> <i>Result:</i> A generic, long summary that misses your business focus.
+                  </div>
+                  <pre style="background-color:#0f172a; color:#f8fafc; padding:12px; border-radius:8px; font-family:monospace; direction:ltr; text-align:left; overflow-x:auto;">Summarize the text inside &lt;article&gt; tags for a startup CEO.
+Extract exactly 3 bullet points: (1) The problem, (2) The solution, (3) Financial impact.
+Do not add any information not present in the text.
+
+&lt;article&gt;
+[Paste text here]
+&lt;/article&gt;</pre>
+
+                  <h4>❓ Common Beginner Questions</h4>
+                  <ul>
+                      <li><b>What if the first answer isn't good enough?</b> Don't start from scratch — give a targeted follow-up ("Shorten point 2 by half and add a concrete number"), or refine your original prompt in a clean chat.</li>
+                      <li><b>Why did the model sound confident while being wrong?</b> LLMs always optimize for fluent, convincing continuation — clear constraints and delimiters are what keep them accurate.</li>
+                  </ul>
+
+                  <div style="background-color:#eff6ff; border-left:4px solid #2563eb; padding:10px; margin-top:12px; border-radius:4px;">
+                      <b>✅ Quick Pre-Send Checklist:</b> Did I define the audience? Did I specify length/format? Did I separate raw text with delimiters?
+                  </div>
+
+                  <div style="background-color:#f0fdf4; border-left:4px solid #16a34a; padding:10px; margin-top:12px; border-radius:4px;">
+                      <b>🏋️ Try it yourself:</b> Open ChatGPT or Claude and write a prompt asking for an article summary. Use <code>&lt;article&gt;[paste article here]&lt;/article&gt;</code> tags and instruct the model to output only 3 key takeaways.
                   </div>`
     }
 };

@@ -2,22 +2,70 @@ const modules = {
     16: {
         title: "Read a chart with Google AI Studio",
         description: "Extract values and units, check a calculation and decide which claims a chart supports.",
-        content: `<h3>Read a chart with Google AI Studio</h3>
-<p>A team lead needs a headline for a meeting. An AI suggests, “Our new booking system cut waiting time by a third.” Which part would you publish?</p>
-<h4>Learning goals</h4><ul><li>Extract a value, period and unit from each bar.</li><li>Calculate absolute and relative changes using the correct baseline.</li><li>Distinguish a visible pattern from a claim that needs more evidence.</li></ul>
-<p>A multimodal prompt pairs an instruction with an image. First ask the model to read the title, units, periods and plotted values. Then request a calculation and an interpretation. Checking these separately helps you locate errors. If a label is cropped, have the model identify the missing field.</p>
-<h4>Workshop schedule · 45 min</h4><ol><li><b>5 min</b> · Opening • Mark the words in the suggested headline that need evidence.</li><li><b>8 min</b> · Demonstration • Read the chart values and units aloud before interpreting the bars.</li><li><b>12 min</b> · Guided practice • In pairs, compare the two prompts. Swap analyst and reviewer roles.</li><li><b>15 min</b> · Independent work • Crop the unit, test again and write a headline. Choose and defend a response to the target scenario.</li><li><b>5 min</b> · Exit task • Solve the second-branch example and submit your work against the rubric.</li></ol>
-<p>Tool and documentation · <a class="text-blue-700 underline" href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">Google AI Studio</a> · <a class="text-blue-700 underline" href="https://ai.google.dev/gemini-api/docs/image-understanding" target="_blank" rel="noopener noreferrer">Image understanding</a></p>`
+        content: `<h3>📘 Lesson 16: Reading Charts &amp; Visual Data with Google AI Studio</h3>
+<p>Modern AI models can read images, screenshots, invoices, and charts (<b>Multimodal AI</b>). The trap: if you upload a chart and immediately ask for a "slide headline", the model may skip axis units, confuse percentage points with percentages, or invent cause-and-effect not shown in the image.</p>
+
+<h4>🎯 Real-World Example: Where Models Slip</h4>
+<div style="background-color:#fef2f2; border-left:4px solid #dc2626; padding:10px; margin-bottom:10px; border-radius:4px;">
+    <b>Scenario:</b> You upload a wait-time chart before and after a new booking system, and the AI suggests: <i>"Our new booking system cut waiting time by a third."</i><br>
+    <b>What's wrong?</b> Even if wait time fell from 12 to 8 minutes (a third), the chart alone doesn't prove the <em>booking system</em> caused the drop — and if units were cropped, the claim is unverified.
+</div>
+
+<h4>🛠️ Step-by-Step Workflow in Google AI Studio</h4>
+<ol>
+    <li><b>Open Google AI Studio</b> (<a class="text-blue-700 underline" href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">aistudio.google.com</a>) and click <b>Create Prompt</b>. <i>Bonus:</i> It's also Google's free playground to test Gemini models, tune <code>Temperature</code> / <code>System Instructions</code>, and grab API code via <b>Get Code</b>.</li>
+    <li><b>Upload your chart screenshot</b> via the <code>+</code> button.</li>
+    <li><b>Separate extraction from interpretation:</b> First ask only for raw labels, axes, units, and values; only then ask for calculations or a neutral headline.</li>
+    <li><b>Force explicit gaps:</b> Instruct the model to output <code>"Unreadable / Missing"</code> if a label is cropped.</li>
+</ol>
+
+<h4>📋 Two-Step Chart Prompt</h4>
+<pre style="background-color:#0f172a; color:#f8fafc; padding:12px; border-radius:8px; font-family:monospace; direction:ltr; text-align:left; overflow-x:auto;">Step 1 (Fact Extraction): Read from the image only: title, axis labels, units, and exact values per period. If anything is cropped or unclear, write "Missing / Unreadable".
+Step 2 (Calculation &amp; Headline): Using only Step 1 values, compute the absolute and percentage change, and propose one neutral headline that does not claim unproven causality.</pre>
+
+<div style="background-color:#f0fdf4; border-left:4px solid #16a34a; padding:10px; margin-top:12px; border-radius:4px;">
+    <b>🏋️ Try it yourself:</b> Screenshot any chart from a report, run the two-step prompt in Google AI Studio, then crop out the unit label and test in a fresh chat to verify the model flags the missing info instead of guessing.
+</div>
+<p class="mt-3 text-sm">Tool and documentation · <a class="text-blue-700 underline" href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">Google AI Studio</a> · <a class="text-blue-700 underline" href="https://ai.google.dev/gemini-api/docs/image-understanding" target="_blank" rel="noopener noreferrer">Image understanding</a></p>`
     },
     17: {
         title: "From papers to a recommendation with Elicit",
         description: "Define an evidence question, screen abstracts and check each extracted value against its source.",
-        content: `<h3>From papers to a recommendation with Elicit</h3>
-<p>A training manager is considering replacing rereading with a retrieval quiz. One study says 95% enjoyed the quiz. Does that answer the manager’s question?</p>
-<h4>Learning goals</h4><ul><li>Specify the population, intervention, comparison, outcome and timing.</li><li>Apply the same eligibility rule to three abstracts.</li><li>Write a recommendation that states both the result and its limits.</li></ul>
-<p>Define the decision before searching. Here the manager wants to know whether new employees perform a task independently four weeks after a retrieval quiz versus rereading. Mark each abstract as eligible, ineligible or requiring full text. Keep the sentence that supports each decision.</p>
-<h4>Workshop schedule · 45 min</h4><ol><li><b>5 min</b> · Opening • Show the satisfaction figure. Ask what evidence would change a training decision.</li><li><b>8 min</b> · Demonstration • Define the question together. Screen A aloud and point to the inclusion evidence.</li><li><b>12 min</b> · Guided practice • Screen B and C independently, then compare decisions in pairs and flag missing information.</li><li><b>15 min</b> · Independent work • Build the table and write a recommendation. Check one row against its source. Optionally add a real paper in Elicit.</li><li><b>5 min</b> · Exit task • Change the decision question and reconsider eligibility.</li></ol>
-<p>Tool and documentation · <a class="text-blue-700 underline" href="https://elicit.com/" target="_blank" rel="noopener noreferrer">Elicit</a> · <a class="text-blue-700 underline" href="https://support.elicit.com/en/articles/17220397-where-did-find-papers-extract-data-and-chat-with-papers-go" target="_blank" rel="noopener noreferrer">Research Agent</a></p>`
+        content: `<h3>📘 Lesson 17: From Research Papers to Decisions with Elicit</h3>
+<p>When making evidence-based decisions, general chat models may invent citations or cherry-pick headlines. <b>Elicit</b> searches real academic databases, extracts findings into a structured table, and links every cell directly back to the source sentence.</p>
+
+<h4>🎯 Real-World Example: Misleading vs. Relevant Metrics</h4>
+<div style="background-color:#fef2f2; border-left:4px solid #dc2626; padding:10px; margin-bottom:10px; border-radius:4px;">
+    <b>Decision Question:</b> A training manager asks whether replacing rereading with a short retrieval quiz helps new hires <em>perform an independent task better 4 weeks later</em>.<br>
+    <b>Study says:</b> "95% enjoyed the quiz."<br>
+    <b>Why it's not enough:</b> Enjoyment is not job performance! Define what counts as valid evidence before searching.
+</div>
+
+<h4>🧩 PICO-T Framework</h4>
+<ul>
+    <li><b>P (Population):</b> Who is studied? (New employees, not high schoolers).</li>
+    <li><b>I (Intervention):</b> Short retrieval quiz.</li>
+    <li><b>C (Comparison):</b> Rereading.</li>
+    <li><b>O (Outcome):</b> Actual independent task performance (not just satisfaction).</li>
+    <li><b>T (Time):</b> Measured 4 weeks later.</li>
+</ul>
+
+<h4>📋 Verified Evidence Table Prompt</h4>
+<pre style="background-color:#0f172a; color:#f8fafc; padding:12px; border-radius:8px; font-family:monospace; direction:ltr; text-align:left; overflow-x:auto;">Screen the attached abstracts against this decision: [Population + Intervention + Measured Outcome].
+Build a table with columns only:
+Study | Fit (Eligible / Partial / Ineligible) | Exact Evidence Quote | Key Limitation.
+Rule: Never mark a study Eligible if it only measured satisfaction instead of real performance.</pre>
+
+<div style="background-color:#eff6ff; border-left:4px solid #2563eb; padding:10px; margin-top:12px; border-radius:4px;">
+    <b>✅ Watch Sample Size &amp; Publication Bias:</b> A 12-person pilot is far weaker than a 2,000-person meta-analysis, and null results are published less often than positive ones.
+</div>
+
+<h4>📝 Ready-to-Use Executive Recommendation Template</h4>
+<pre style="background-color:#0f172a; color:#f8fafc; padding:12px; border-radius:8px; font-family:monospace; direction:ltr; text-align:left; overflow-x:auto;">1. One-line recommendation: [Yes / No / Limited Pilot]
+2. Strength of evidence: [Based on X eligible studies, total sample size Y]
+3. Gaps &amp; risks: [Different population / short follow-up / internal validation needed]</pre>
+
+<p class="mt-3 text-sm">Tool and documentation · <a class="text-blue-700 underline" href="https://elicit.com/" target="_blank" rel="noopener noreferrer">Elicit</a> · <a class="text-blue-700 underline" href="https://support.elicit.com/en/articles/17220397-where-did-find-papers-extract-data-and-chat-with-papers-go" target="_blank" rel="noopener noreferrer">Research Agent</a></p>`
     }
 };
 

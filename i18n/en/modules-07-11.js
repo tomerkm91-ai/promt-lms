@@ -5,50 +5,120 @@ const modules = {
     7: {
         title: 'DeepSeek',
         description: 'Test DeepSeek thinking mode on a problem with an independent answer key.',
-        content: `<h3>Lesson 7. When is thinking mode worth the wait?</h3>
-                <p>Reasoning models can spend additional computation on a task before returning an answer. DeepSeek offers thinking mode. Multi-step planning, mathematics and debugging are good candidates for a comparison. Record both the accuracy and the time it took.</p>
-                <p>Model architecture and user settings are different concepts. In a mixture-of-experts (MoE) architecture, a router selects a subset of expert networks for each token. Thinking mode changes how the model approaches a request. Neither tells you whether any individual answer is correct.</p>
-                <p>State the constraints explicitly and ask for a result you can test. For a scheduling problem, a proposed timetable lets you check each dependency yourself.</p>
+        content: `<h3>📘 Lesson 7: The Reasoning Revolution &amp; DeepSeek</h3>
+                <p><b>DeepSeek-R1</b> sparked a major shift by showing how <b>Reinforcement Learning</b> enables models to "think" silently before answering. Today, this entire category is known as <b>Reasoning / Thinking Models</b> across all major labs (OpenAI o3/o4, Claude Extended Thinking, Gemini Thinking, and DeepSeek-R1).</p>
+
+                <h4>🧠 Inside the "Thought" Block</h4>
+                <p>In thinking mode, the model breaks the problem down, tests hypotheses, catches edge cases ("wait, what if input is negative?"), and self-corrects before printing the final answer. <b>Pro tip:</b> Read the Thought trace — if the model made a wrong assumption early on, you'll spot it immediately and refine your prompt.</p>
+
+                <pre style="background-color:#0f172a; color:#f8fafc; padding:12px; border-radius:8px; font-family:monospace; direction:ltr; text-align:left; overflow-x:auto;">We are designing tiered SaaS pricing:
+- Up to 10 users: $20/month flat.
+- 11–50 users: $3 per additional user.
+- Over 50 users: $2 per additional user + 10% discount on the total bill.
+Calculate the monthly cost for 12, 50, and 80 users, and write a clean JavaScript function with negative-input validation.</pre>
+
+                <div style="background-color:#fef2f2; border-left:4px solid #dc2626; padding:10px; margin-top:12px; border-radius:4px;">
+                    <b>⚠️ Data Privacy Note:</b> Avoid pasting confidential company or customer data into free hosted endpoints whose data retention terms don't meet your organization's policy.
+                </div>
                 <p><a href="https://api-docs.deepseek.com/guides/thinking_mode/">DeepSeek thinking mode</a></p>`
     },
     8: {
         title: 'Comparing Models',
         description: 'Run a small, repeatable comparison using a scoring rubric.',
-        content: `<h3>Lesson 8. Choose a model with a small experiment</h3>
-                <p>A team wants to turn meeting notes into action items. The right tool must copy owners and due dates accurately, flag missing details and handle a changed decision. Write down these criteria before reading any outputs.</p>
-                <ol><li>Prepare three notes: an explicit assignment, a missing owner and a revised deadline.</li><li>Give two tools the same notes and instructions in fresh chats. Record the model, date and enabled tools.</li><li>Hide the model names while scoring. Award one point for each correctly extracted field. Record unsupported details separately.</li><li>Repeat the comparison once. Explain your choice using the scores, time and editing effort.</li></ol>
-                <p>Compare like with like. If one tool has access to the original document and the other has only an excerpt, the result measures that difference as well.</p>
+        content: `<h3>📘 Lesson 8: Model Selection Matrix &amp; A/B Testing</h3>
+                <p>There is no single "best model for everything". Match the model family to the task, cost, speed, and risk level:</p>
+
+                <table border="1" style="width:100%; text-align:left; border-collapse:collapse; margin-top:15px; margin-bottom:15px; font-size:0.9em;">
+                    <tr style="background-color:#1e40af; color:white;">
+                      <th style="padding:10px; border:1px solid #cbd5e1;">Model Family</th>
+                      <th style="padding:10px; border:1px solid #cbd5e1;">Core Strengths</th>
+                      <th style="padding:10px; border:1px solid #cbd5e1;">Best For</th>
+                      <th style="padding:10px; border:1px solid #cbd5e1;">When to Avoid</th>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px; border:1px solid #cbd5e1;"><b>Claude (Anthropic)</b></td>
+                      <td style="padding:10px; border:1px solid #cbd5e1;">Code from scratch, logic, natural prose.</td>
+                      <td style="padding:10px; border:1px solid #cbd5e1;">Building apps, long articles, contract review.</td>
+                      <td style="padding:10px; border:1px solid #cbd5e1;">Image generation or native Drive search.</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px; border:1px solid #cbd5e1;"><b>ChatGPT (OpenAI)</b></td>
+                      <td style="padding:10px; border:1px solid #cbd5e1;">Python data analysis, Canvas, Deep Research.</td>
+                      <td style="padding:10px; border:1px solid #cbd5e1;">Excel/CSV analysis, market research, daily tasks.</td>
+                      <td style="padding:10px; border:1px solid #cbd5e1;">Unverified math without Python enabled.</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px; border:1px solid #cbd5e1;"><b>Gemini (Google)</b></td>
+                      <td style="padding:10px; border:1px solid #cbd5e1;">2M context window, Workspace, NotebookLM.</td>
+                      <td style="padding:10px; border:1px solid #cbd5e1;">Full books, video, Drive &amp; Gmail workflows.</td>
+                      <td style="padding:10px; border:1px solid #cbd5e1;">Broad Drive searches without folder scoping.</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px; border:1px solid #cbd5e1;"><b>Reasoning (o3 / R1)</b></td>
+                      <td style="padding:10px; border:1px solid #cbd5e1;">Deep planning, math, debugging.</td>
+                      <td style="padding:10px; border:1px solid #cbd5e1;">Hard logic puzzles, complex bug hunting.</td>
+                      <td style="padding:10px; border:1px solid #cbd5e1;">Too slow for short emails or simple edits.</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px; border:1px solid #cbd5e1;"><b>Fast Tier (Flash / Mini / Haiku)</b></td>
+                      <td style="padding:10px; border:1px solid #cbd5e1;">Sub-second speed, 10–20x lower cost.</td>
+                      <td style="padding:10px; border:1px solid #cbd5e1;">Ticket routing, field extraction, high-volume APIs.</td>
+                      <td style="padding:10px; border:1px solid #cbd5e1;">Complex architecture or legal drafting.</td>
+                    </tr>
+                </table>
+
+                <h4>🔄 Cross-Checking Technique</h4>
+                <p>For high-stakes work (contracts, strategy, critical code): generate the draft in <b>Claude</b>, then paste it into <b>ChatGPT</b> or <b>DeepSeek</b> and ask: <i>"Critique this draft and find 5 blind spots or edge cases."</i></p>
                 <p><a href="https://developers.openai.com/api/docs/guides/prompting">Prompt testing and iteration</a></p>`
     },
     9: {
         title: 'AI in the Real World',
         description: 'Research, programming, data analysis, automation and content creation.',
         content: `<h3>📘 Lesson 9: Practical Applications at Work and in Business</h3>
-                  <p>Prompt engineering isn't just a hobby - it's a tool that saves hours of daily work in organizations and companies:</p>
+                  <p>Prompt engineering saves hours every week when you turn one-off chats into <b>reusable SOP templates</b>:</p>
 
-                  <h4>🚀 Examples of real-world applications:</h4>
+                  <h4>🚀 4 High-Impact Workplace Workflows</h4>
                   <ul>
-                      <li><b>Marketing and content creation:</b> Creating a comprehensive monthly content calendar for social media. By feeding in the customer persona and strict constraints, the model produces a complete table with ideas, headlines and ready-to-publish copy.</li>
-                      <li><b>Faster software development:</b> Using AI-based assistants such as GitHub Copilot or Cursor, which let developers write code with natural-language prompts directly inside their development environment, which can speed up routine edits when suggestions pass review.</li>
-                      <li><b>Automated customer service:</b> Deploying small language models (SLMs) as chatbots on company websites. They draw on the organization's FAQ files and draft replies that can be checked against the current policy and escalated when a question falls outside it.</li>
-                  </ul>`
+                      <li><b>Marketing &amp; Content:</b> Generating monthly LinkedIn content calendars with strict length limits, CTAs, and zero buzzwords.</li>
+                      <li><b>Accelerated Software Development:</b> Distinguish between <b>Autocomplete</b> (inline suggestions in Copilot) and <b>Agentic Coding</b> (agents like Claude Code and Cursor that plan, edit multiple files, and run tests).</li>
+                      <li><b>HR &amp; Customer Support (Human-in-the-Loop):</b> Screening resumes against job criteria or drafting policy-grounded replies — always with <b>human approval</b> before sending externally.</li>
+                      <li><b>Management &amp; Ops:</b> Turning raw meeting transcripts into decisions, owners, and deadlines in 15 seconds.</li>
+                  </ul>
+
+                  <pre style="background-color:#0f172a; color:#f8fafc; padding:12px; border-radius:8px; font-family:monospace; direction:ltr; text-align:left; overflow-x:auto;">Act as a senior project manager. Analyze the transcript inside &lt;transcript&gt;.
+Output 3 sections only:
+1. Decisions made (numbered list).
+2. Action items table: Task | Owner | Due Date (if unstated, write "Missing").
+3. Open questions requiring follow-up.
+
+&lt;transcript&gt;
+[Paste transcript here]
+&lt;/transcript&gt;</pre>`
     },
     10: {
         title: 'Master Level and Agents',
         description: 'Building AI systems, Multi-Agent Workflows and quality evaluation.',
-        content: `<h3>📘 Lesson 10: Agent Architecture and the Future of AI</h3>
-                  <p>The highest master level of prompt engineering is moving from managing a single chat with a model to building <b>autonomous agent systems (Multi-Agent Systems)</b>.</p>
+        content: `<h3>📘 Lesson 10: Agent Architecture, Workflows &amp; Evals</h3>
+                  <p>The master level of AI engineering is moving from single-turn chats to reliable <b>Workflows and Multi-Agent Systems</b>.</p>
 
-                  <h4>🤖 What is an Agent?</h4>
-                  <p>An agent is a language model that has been given a role, constraints and access to external tools (such as a Google search, running code or sending an email). It works in an independent loop to achieve a complex goal, without the user having to guide it at every step.</p>
-
-                  <h4>🔄 An agent-based workflow (Multi-Agent Workflow):</h4>
-                  <p>Instead of asking the model to "write me code for a website", we build a system made up of three agents that talk to each other:</p>
+                  <h4>🤖 Fixed Workflow vs. Autonomous Agent</h4>
                   <ul>
-                      <li><b>Agent 1 (the Developer):</b> Receives the request and writes the raw code.</li>
-                      <li><b>Agent 2 (the Software Tester - QA):</b> Receives the code from the developer, runs logic checks and looks for bugs or security holes.</li>
-                      <li><b>Agent 3 (the Architect / Product Manager):</b> Checks whether the code meets all of the user's original requirements. If problems are found, it sends the code back to the developer agent with feedback for fixing. Set a retry limit, log the checks and send unresolved issues to a reviewer.</li>
-                  </ul>`
+                      <li><b>Workflow:</b> Predefined steps orchestrated in code (e.g. transcribe -> summarize -> draft email). Predictable, cheaper, and covers ~80% of business automation needs.</li>
+                      <li><b>Autonomous Agent:</b> A model given a <b>role + constraints + tools</b> that decides on its own which tool to call, evaluates the result, and loops until the goal is achieved.</li>
+                  </ul>
+
+                  <h4>🔄 Classic 3-Agent Pattern &amp; Evals</h4>
+                  <ul>
+                      <li><b>Agent 1 (Builder):</b> Produces the initial draft (code, article, proposal).</li>
+                      <li><b>Agent 2 (QA / Critic):</b> Audits against strict rules, catches bugs or unsupported claims, and returns targeted feedback.</li>
+                      <li><b>Agent 3 (Verifier):</b> Checks 100% compliance with user requirements before release.</li>
+                  </ul>
+                  <p><b>Evals:</b> Before shipping an agent to users, test it systematically against 20–50 real examples (including edge cases) to measure accuracy, latency, and cost.</p>
+
+                  <pre style="background-color:#0f172a; color:#f8fafc; padding:12px; border-radius:8px; font-family:monospace; direction:ltr; text-align:left; overflow-x:auto;">Execute this task using 3 sequential roles:
+1. [Creator]: Draft a client proposal for [service].
+2. [Critic]: Identify 3 weak spots, missing details, or risky promises.
+3. [Chief Editor]: Produce the final polished proposal resolving all notes.</pre>`
     },
     11: {
         title: 'APIs - Programming Interfaces and Integration',
@@ -62,12 +132,22 @@ const modules = {
                   <h4>🔑 API Keys and why they are secret</h4>
                   <p>So that the API provider knows who is calling it (and can bill you or block misuse), every request is sent together with an <b>API key</b> - a secret string that is unique to your account. An API key is just like a password: you must <b>never</b> store it in code that gets pushed to GitHub (just as we saw in this course with the <code>.env</code> file that was accidentally exposed in the repo history) - store it on the server using a secret manager or securely configured environment variable.</p>
 
-                  <h4>🧠 How this works for AI models specifically</h4>
-                  <p>When you call the API of Claude, ChatGPT or Gemini, you send a POST request with the prompt, the name of the model you want, and parameters such as <code>temperature</code> (creativity level) and <code>max_tokens</code> (maximum response length). Check the provider documentation for the authentication header, supported parameters and response shape. This example illustrates a request and uses a placeholder URL.</p>
-                  <pre dir="ltr" style="background-color:#f3f4f6; padding:12px; border-radius:6px; font-family:monospace; direction:ltr; text-align:left; overflow-x:auto;">
-POST https://api.example.com/v1/messages
+                  <h4>🧠 How AI APIs Work in Practice (SDKs, Streaming &amp; Structured Outputs)</h4>
+                  <p>In production, developers rarely craft raw HTTP calls manually — they use the provider's official <b>SDK</b> (<code>@anthropic-ai/sdk</code>, <code>openai</code>, <code>@google/genai</code>). Key concepts to know:</p>
+                  <ul>
+                      <li><code>model</code> &amp; <code>max_tokens</code> — choose the right model tier and cap output length to control cost.</li>
+                      <li><code>temperature</code> — randomness control (<code>0</code> = deterministic for code/data; <code>0.7–1</code> = creative).</li>
+                      <li><b>Streaming:</b> Stream tokens word-by-word in real time instead of waiting 15 seconds for a blank screen.</li>
+                      <li><b>Structured Outputs (JSON Schema):</b> Guarantee the model returns valid JSON matching your exact schema.</li>
+                  </ul>
+                  <pre dir="ltr" style="background-color:#0f172a; color:#f8fafc; padding:12px; border-radius:8px; font-family:monospace; direction:ltr; text-align:left; overflow-x:auto;">POST https://api.anthropic.com/v1/messages
 Headers: { "x-api-key": "YOUR_SECRET_KEY", "content-type": "application/json" }
-Body: { "model": "claude-x", "max_tokens": 300, "messages": [{"role":"user","content":"Summarize this lesson for me"}] }</pre>
+Body: {
+  "model": "claude-sonnet-4-20250514",
+  "max_tokens": 400,
+  "temperature": 0.2,
+  "messages": [{ "role": "user", "content": "Summarize this lesson in 3 bullets" }]
+}</pre>
 
                   <div style="background-color:#f0fdf4; border-left:4px solid #16a34a; padding:10px; margin-top:15px; border-radius:4px;">
                       <b>🏋️ Try it yourself:</b> Open the official API documentation page of one of the AI models you've learned about, and find three things in it: the Endpoint address, the required field you need to send, and the explanation of the API key.

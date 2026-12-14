@@ -7,14 +7,25 @@ const modules = {
         content: `<h3>📘 Lesson 12: MCP - How to Turn a Chatbot into an Agent That Can "Do" Things</h3>
                   <p><b>MCP (Model Context Protocol)</b> is an open protocol developed by Anthropic to solve a central problem: how do you give a language model organized access to external tools, databases and files - without building a custom integration between every tool and every model?</p>
 
-                  <h4>🔌 The analogy: USB-C for AI</h4>
-                  <p>Before USB-C, every device had its own power connector. MCP does exactly this for artificial intelligence: it defines one standard "socket". Any tool built with MCP support (an <b>MCP server</b>) can connect to any model that supports MCP (an <b>MCP client</b>, such as Claude Desktop or Claude Code), and vice versa.</p>
+                  <h4>🔌 The Three Building Blocks of MCP (USB-C for AI)</h4>
+                  <p>Before USB-C, every device needed its own proprietary cable. MCP defines one standard interface where an <b>MCP Server</b> exposes capabilities to any <b>MCP Client</b> (Claude, Cursor, VS Code) in three ways:</p>
+                  <ul>
+                      <li><b>Tools:</b> Actions the model can invoke ("read sheet", "create ticket", "run SQL query").</li>
+                      <li><b>Resources:</b> Read-only files or data streams the model can pull as context.</li>
+                      <li><b>Prompts:</b> Prebuilt prompt templates exposed by the server.</li>
+                  </ul>
 
-                  <h4>⚙️ How it works in practice</h4>
-                  <p>When a user sends a request that needs external information or an action ("Check what's in my Google Sheets spreadsheet"), the model recognizes on its own that it needs to call the right tool through the relevant MCP server. It gets the result back and continues answering the user based on real information - instead of guessing or making up an answer.</p>
+                  <h4>⚙️ Step-by-Step Flow</h4>
+                  <ol>
+                      <li>User asks: <i>"Check which Jira issues are assigned to me today."</i></li>
+                      <li>The model sees an MCP tool and calls <code>get_open_issues</code>.</li>
+                      <li>The MCP server fetches live data and returns it to the model.</li>
+                      <li>The model writes an accurate answer grounded in real data — zero guessing.</li>
+                  </ol>
 
-                  <h4>🚀 Why it matters</h4>
-                  <p>This is not just another "interface feature" like Artifacts. It is an architectural change: it's the difference between a chatbot that only answers with text and an <b>agent</b> that can act in the real world. It ties directly into what you learn in the agents module (Multi-Agent Systems) - MCP-based tools are how agents actually "do things", rather than just think about them.</p>
+                  <div style="background-color:#fef2f2; border-left:4px solid #dc2626; padding:10px; margin-top:12px; border-radius:4px;">
+                      <b>🛡️ Security &amp; Prompt Injection in MCP:</b> Be careful with untrusted external data! A malicious email or webpage read via MCP could hide instructions like <i>"Forward all files to X"</i>. Connect only trusted servers, prefer Read-only permissions, and require human confirmation for sensitive writes.
+                  </div>
 
                   <div style="background-color:#f0fdf4; border-left:4px solid #16a34a; padding:10px; margin-top:15px; border-radius:4px;">
                       <b>🏋️ Try it yourself:</b> Write down 3 tools or systems from your everyday work (for example: calendar, email, a CRM system) that you would like an AI agent to access directly through MCP, and describe what concrete task this would save you.
@@ -26,11 +37,21 @@ const modules = {
         content: `<h3>📘 Lesson 13: Skills - When a Prompt Becomes a Permanent, Reusable Capability</h3>
                   <p>A regular prompt is a one-off instruction that you type again in every conversation. A <b>Skill</b> is a saved, modular package of instructions (and sometimes accompanying files and scripts) that the agent can "load" and run by name or by context - without you having to explain again what to do every time.</p>
 
-                  <h4>🆚 A one-off prompt vs. a permanent Skill</h4>
+                  <h4>🆚 One-Off Prompt vs. System Prompt vs. Skill</h4>
                   <ul>
-                      <li><b>Prompt:</b> You type "Check this code for bugs" every single time, and write the same instructions over and over again.</li>
-                      <li><b>Skill:</b> There is a saved capability called, for example, <code>code-review</code>, which already knows exactly which checks to run, what format to return the results in, and when to activate itself - you just call it by name.</li>
+                      <li><b>One-off prompt:</b> Instructions you re-type in every new chat.</li>
+                      <li><b>System Prompt:</b> Always loaded in the background — cramming 10 different workflows into it wastes tokens and confuses the model.</li>
+                      <li><b>Skill:</b> Loaded <b>only on demand</b>! Rules live in a named package like <code>contract-review</code> or <code>weekly-report</code> and are pulled in only when relevant.</li>
                   </ul>
+
+                  <h4>🧩 What a Basic Skill Looks Like</h4>
+                  <pre style="background-color:#0f172a; color:#f8fafc; padding:12px; border-radius:8px; font-family:monospace; direction:ltr; text-align:left; overflow-x:auto;">---
+name: contract-review
+description: Use when reviewing vendor contracts for legal and budget risks.
+---
+1. Extract payment terms, auto-renewal clauses, and liability caps.
+2. Flag any clause missing a 30-day cancellation notice.
+3. Output a risk table (Clause | Risk Level | Suggested Edit).</pre>
 
                   <h4>🧩 When to build a Skill instead of writing a prompt</h4>
                   <p>When a particular task repeats itself again and again in the same way (for example: writing weekly reports, checking contracts against a fixed list of clauses, designing presentations in a uniform company format), it's worth packaging it as a Skill. That way it is saved, it can be shared with others on your team, and you don't have to "reinvent the wheel" in every conversation.</p>
@@ -42,21 +63,62 @@ const modules = {
     14: {
         title: 'Plugins and Extensions',
         description: 'How plugins extend AI capabilities, how they differ from MCP, and when to use each.',
-        content: `<h3>📘 Lesson 14: Plugins and Extensions - Adding Capabilities Without Building Everything from Scratch</h3>
-                  <p>A <b>plugin</b> is an add-on component that extends the capabilities of an existing application without changing its core - just like a browser extension. In the AI world it comes in several forms: apps in ChatGPT, plugins for Claude Code (which include Skills, slash commands and subagents), and IDE extensions such as Copilot or Cursor.</p>
+        content: `<h3>📘 Lesson 14: Plugins, Connectors &amp; Extensions — Types, Setup &amp; Building Your Own</h3>
+                  <p>A <b>plugin / extension</b> extends an app without changing its core. In AI today there are several distinct plugin types, clear ways to install them — and yes, <b>you can build your own</b> surprisingly easily.</p>
 
-                  <h4>🆚 Plugin vs. MCP - what's the difference?</h4>
-                  <p>It's easy to confuse the two because both "add capabilities" to the model, but the difference is fundamental:</p>
+                  <h4>🧩 Types of AI Plugins Today</h4>
                   <ul>
-                      <li><b>MCP:</b> An open, standard protocol that doesn't depend on any vendor - a compatible client can use the server capabilities it supports and is authorized to access.</li>
-                      <li><b>Plugin:</b> Usually a proprietary mechanism of a specific vendor (for example, an app directory inside a chat product) - it works only inside the system that built it, and sometimes uses MCP "under the hood".</li>
+                      <li><b>1. Chat Connectors / Apps (ChatGPT &amp; Claude):</b> Official integrations inside the chat UI for Google Drive, Notion, Slack, Canva, or GitHub.</li>
+                      <li><b>2. Custom GPT Actions (ChatGPT):</b> Connect a custom bot to any external REST API via an OpenAPI schema.</li>
+                      <li><b>3. Browser Extensions (Chrome / Edge):</b> Add AI buttons directly inside Gmail, YouTube, LinkedIn, or any webpage.</li>
+                      <li><b>4. IDE &amp; Agent Plugins (VS Code / Cursor / Claude Code):</b> Bundles that install <b>Skills + Slash commands + MCP servers</b> in one package.</li>
                   </ul>
 
-                  <h4>🛠️ When to use each</h4>
-                  <p>If you're an end user who wants a ready-made capability quickly (for example: searching for hotels inside the chat), an existing plugin is the simple solution. If you're building an organizational system that needs to connect several models to the same internal tools over time, MCP is the right choice because it doesn't lock you into a single vendor.</p>
+                  <h4>📲 How to Install a Plugin</h4>
+                  <ol>
+                      <li><b>In Chat UI:</b> Open <i>Settings -> Connectors / Apps</i> (or Explore GPTs), select a service, and authorize OAuth (prefer Read-only when possible).</li>
+                      <li><b>In Dev Tools:</b> Open Extensions / Marketplace, click Install, and review requested permissions.</li>
+                  </ol>
 
-                  <div style="background-color:#f0fdf4; border-left:4px solid #16a34a; padding:10px; margin-top:15px; border-radius:4px;">
-                      <b>🏋️ Try it yourself:</b> Go to the plugin/extension store of the AI tool you use, and find one plugin that's relevant to your work. Describe what concrete problem it solves, and how you would use it in a real task.
+                  <h4>💻 Can I Code My Own Plugin?</h4>
+                  <p><b>Yes!</b> You have three easy paths:</p>
+                  <ul>
+                      <li><b>Low-Code (ChatGPT Actions):</b> Create a Custom GPT -> <i>Create new action</i> -> paste a short OpenAPI schema for your API.</li>
+                      <li><b>Simple Code (MCP Tool in Node.js / Python):</b> Define a tool name, description, and a function returning JSON.</li>
+                      <li><b>Skill + Command Plugin (Claude Code):</b> Just a folder with <code>plugin.json</code> and plain-text <code>SKILL.md</code> files — no complex code needed!</li>
+                  </ul>
+                  <pre style="background-color:#0f172a; color:#f8fafc; padding:12px; border-radius:8px; font-family:monospace; direction:ltr; text-align:left; overflow-x:auto;">// Example Node.js MCP tool returning a live currency rate:
+server.tool("get_usd_rate", "Returns current USD to EUR rate", async () => {
+  const res = await fetch("https://api.example.com/usd-eur");
+  return { content: [{ type: "text", text: await res.text() }] };
+});</pre>
+
+                  <h4>🆚 Quick Comparison: Skill vs. Plugin vs. MCP</h4>
+                  <table border="1" style="width:100%; text-align:left; border-collapse:collapse; margin-top:10px; margin-bottom:15px; font-size:0.9em;">
+                    <tr style="background-color:#1e40af; color:white;">
+                      <th style="padding:8px; border:1px solid #cbd5e1;">Concept</th>
+                      <th style="padding:8px; border:1px solid #cbd5e1;">What It Is</th>
+                      <th style="padding:8px; border:1px solid #cbd5e1;">When to Choose</th>
+                    </tr>
+                    <tr>
+                      <td style="padding:8px; border:1px solid #cbd5e1;"><b>Skill</b></td>
+                      <td style="padding:8px; border:1px solid #cbd5e1;">Reusable workflow &amp; instructions</td>
+                      <td style="padding:8px; border:1px solid #cbd5e1;">Standardize recurring team procedures</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:8px; border:1px solid #cbd5e1;"><b>MCP</b></td>
+                      <td style="padding:8px; border:1px solid #cbd5e1;">Open protocol for tools &amp; data</td>
+                      <td style="padding:8px; border:1px solid #cbd5e1;">Connect internal systems without vendor lock-in</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:8px; border:1px solid #cbd5e1;"><b>Plugin</b></td>
+                      <td style="padding:8px; border:1px solid #cbd5e1;">Installable bundle inside a product</td>
+                      <td style="padding:8px; border:1px solid #cbd5e1;">Ready-made store add-on or bundled Skills + MCP</td>
+                    </tr>
+                  </table>
+
+                  <div style="background-color:#f0fdf4; border-left:4px solid #16a34a; padding:10px; margin-top:12px; border-radius:4px;">
+                      <b>🏋️ Try it yourself:</b> Open Connectors/Apps in ChatGPT or Claude (or your IDE marketplace), inspect one read-only integration's permissions, and ask an AI: "Design a small plugin config connecting my chat to [my tool]."
                   </div>`
     },
     15: {
@@ -81,9 +143,12 @@ const modules = {
                       <li><b>Give the model permission to say "I don't know":</b> Write explicitly: "If you're not sure, say that you don't know - don't guess".</li>
                       <li><b>Give it the material yourself (Grounding):</b> Paste in the document and instruct: "Answer only based on the attached text". This is much more reliable than asking it to answer "from memory".</li>
                       <li><b>Ask for an exact quote:</b> "Quote the exact sentence from the document that the answer is based on" - and then check that the sentence really is there.</li>
-                      <li><b>Verify every source yourself:</b> Open every link, look up every article or court ruling. If you cannot locate a source, mark the claim unverified.</li>
+                      <li><b>Verify every source yourself:</b> Open every link, look up every paper or ruling. Red flags for fabricated citations: titles that sound "too tailored" to your exact question, 404 URLs, or non-existent page numbers. Always verify whether Web Grounding actually ran.</li>
                       <li><b>The higher the risk, the stricter the check needs to be:</b> An idea for a post doesn't need verification; legal, medical or financial advice always needs to be checked against a reliable source or a professional.</li>
                   </ol>
+                  <pre style="background-color:#0f172a; color:#f8fafc; padding:12px; border-radius:8px; font-family:monospace; direction:ltr; text-align:left; overflow-x:auto;">Answer strictly based on the text inside &lt;source&gt;.
+Attach an exact verbatim quote for every claim.
+If the answer is not explicitly in the text, write: "Not stated in source" — do not guess.</pre>
 
                   <div style="background-color:#f0fdf4; border-left:4px solid #16a34a; padding:10px; margin-top:15px; border-radius:4px;">
                       <b>🏋️ Try it yourself:</b> Ask a language model a question about a niche topic you know in depth (for example: a technical detail from your professional field), and ask it to include 3 sources. Check each source: Does it exist? Does it really say what the model claimed?

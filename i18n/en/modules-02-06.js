@@ -5,67 +5,146 @@ const modules = {
     2: {
         title: 'Anatomy of a Prompt',
         description: 'Role, Context, Objective, Constraints and output format.',
-        content: `<h3>📘 Lesson 2: Five components you can test</h3>
-                  <p>Use these five components as a checklist. Include the parts that help a reader carry out this particular task.</p>
+        content: `<h3>📘 Lesson 2: Anatomy of a Prompt (The 5 Core Components)</h3>
+                  <p>What separates a casual user from a prompt engineer is a <b>repeatable structure</b>. Instead of improvising from scratch every time, build prompts from 5 building blocks:</p>
 
                   <ol>
-                      <li><b>Role (persona):</b> Tells the model which professional point of view to work from. <i>Example: "Act as a senior Full Stack developer with expertise in information security".</i></li>
-                      <li><b>Context (background):</b> Provides the setting and the reason for the task. <i>Example: "We're launching a new app for managing internal tasks at our company, and we have a bug in the login system".</i></li>
-                      <li><b>Objective (the task):</b> A precise definition of what needs to be done. <i>Example: "Analyze the following JavaScript code and find where the security vulnerability is".</i></li>
-                      <li><b>Constraints (limits and rules):</b> Hard rules that define the boundaries of the answer. <i>Example: "Don't suggest any new external libraries, write only in English, and don't write an introduction or a conclusion".</i></li>
-                      <li><b>Output Format:</b> The visual or structural shape of the answer. <i>Example: "Present the answer in a table with 3 columns: the broken line, a description of the bug, and the fixed code".</i></li>
+                      <li><b>Role (Persona):</b> Sets the professional perspective, vocabulary, and depth.</li>
+                      <li><b>Context (Background):</b> Explains the business setting, audience, and why this task matters.</li>
+                      <li><b>Objective (Task):</b> A clear action verb specifying what to produce (analyze, draft, compare, fix).</li>
+                      <li><b>Constraints (Rules):</b> Guardrails that prevent fluff and hallucinations (word limit, language, "do not invent data").</li>
+                      <li><b>Output Format:</b> The exact structure of the answer (Markdown table, numbered list, JSON, fixed headings).</li>
                   </ol>
 
-                  <h4>📝 An example of a complete, engineered prompt:</h4>
-                  <pre style="background-color:#f3f4f6; padding:12px; border-radius:6px; font-family:monospace; direction:ltr; text-align:left; overflow-x:auto;">
-[Role]: Act as an expert copywriter.
-[Context]: We are launching a premium eco-friendly water bottle.
-[Objective]: Write 3 catchy slogans for Instagram ads.
-[Constraints]: Maximum 5 words per slogan. Do not use the word "Green".
-[Output Format]: Numbered list.
-                  </pre>
+                  <h4>📝 Complete, Ready-to-Copy Prompt Template</h4>
+                  <pre style="background-color:#0f172a; color:#f8fafc; padding:12px; border-radius:8px; font-family:monospace; direction:ltr; text-align:left; overflow-x:auto;">[Role]: Act as an expert B2B copywriter.
+[Context]: We are launching a premium eco-friendly water bottle for office teams.
+[Objective]: Write 3 catchy slogans for LinkedIn ads.
+[Constraints]: Maximum 6 words per slogan. Do not use the words "Green" or "Eco".
+[Output Format]: Markdown table with columns: Slogan, Target Emotion, CTA.</pre>
 
-                  <div style="background-color:#f0fdf4; border-left:4px solid #16a34a; padding:10px; margin-top:15px; border-radius:4px;">
-                      <b>🏋️ Try it yourself:</b> Take a task from your work or studies and break it down into a prompt built from these 5 components. Run it with the model and see how much better the output is compared with a short question.
+                  <h4>🔄 Step-by-Step Upgrade</h4>
+                  <ul>
+                      <li><b>Step 1 (Weak):</b> "Write an email to a client about a shipping delay."</li>
+                      <li><b>Step 2 (+ Role &amp; Context):</b> "Act as a Customer Success Manager. Write an email to a B2B client about a 2-day equipment shipping delay."</li>
+                      <li><b>Step 3 (+ Constraints &amp; Format):</b> "...in an empathetic, professional tone, under 90 words, without blaming the courier, ending with a 10% credit on the next order."</li>
+                  </ul>
+
+                  <div style="background-color:#eff6ff; border-left:4px solid #2563eb; padding:10px; margin-top:12px; border-radius:4px;">
+                      <b>✅ Golden Rule:</b> For quick tasks, <code>Objective + Constraints + Format</code> is enough; for recurring or high-stakes work, use all 5 components (and optionally add <b>Examples / Tone</b>).
+                  </div>
+
+                  <div style="background-color:#f0fdf4; border-left:4px solid #16a34a; padding:10px; margin-top:12px; border-radius:4px;">
+                      <b>🏋️ Try it yourself:</b> Take a task from your work or studies and break it down into these 5 components. Run it and compare the output against a one-line question.
                   </div>`
     },
     3: {
         title: 'Professional Techniques',
         description: 'Use examples, compare prompt versions and check a result against a known answer.',
-        content: `<h3>Lesson 3. How would you know if a prompt improved?</h3>
-                <p>A zero-shot prompt gives the task directly. A few-shot prompt adds examples of inputs and acceptable outputs. Examples help when a category boundary is hard to describe. Keep at least one example out of the prompt so you can test that boundary.</p>
-                <h4>Reasoning tasks</h4>
-                <p>Give a reasoning model the goal, relevant facts and success criteria. Ask for evidence you can inspect, such as the formula used or a quote that supports a claim. A fluent explanation can accompany a wrong answer. Check the result independently.</p>
-                <h4>Chain prompting</h4>
-                <p>Break work into stages when you need to review an intermediate result. For a meeting summary, extract decisions and owners first. Check the list against the notes before turning it into a follow-up email.</p>
+        content: `<h3>📘 Lesson 3: Advanced Techniques — From Queries to System Engineering</h3>
+                <p>When tasks involve logic, strict output formats, or multi-step deliverables, a basic prompt isn't enough. Master these 4 core techniques:</p>
+
+                <h4>1. Zero-shot vs. Few-shot Prompting</h4>
+                <p><b>Zero-shot:</b> Direct instruction with no examples. <b>Few-shot:</b> Providing 2–4 input/output examples inside the prompt to lock in the exact tone and structure.</p>
+                <pre style="background-color:#0f172a; color:#f8fafc; padding:12px; border-radius:8px; font-family:monospace; direction:ltr; text-align:left; overflow-x:auto;">Classify each ticket into one department only:
+Ticket: "I was billed twice this month" -> Department: Billing
+Ticket: "App freezes on login screen" -> Department: Tech Support
+Ticket: "Looking to upgrade to Team plan" -> Department:</pre>
+
+                <h4>2. Chain of Thought (CoT)</h4>
+                <p>In standard models, adding <b>"Break down the steps and think step by step before giving the final answer"</b> forces intermediate reasoning and cuts down math/logic mistakes. <i>Note:</i> In dedicated Reasoning models (o3, DeepSeek-R1, Extended Thinking), thinking is built in — focus on goals and success criteria instead of forcing rigid steps.</p>
+
+                <h4>3. Chain Prompting</h4>
+                <p>For large projects (decks, specs, guides), split into stages: Stage 1 (Outline) -> Stage 2 (Critique &amp; refine) -> Stage 3 (Draft each section). Reviewing intermediate outputs prevents compounding errors.</p>
+
+                <h4>4. Self-Critique &amp; Meta Prompting</h4>
+                <ul>
+                    <li><b>Self-Critique:</b> End important prompts with: <i>"Review your draft against all constraints, identify 2 weak spots, and fix them before finalizing."</i></li>
+                    <li><b>Meta Prompting:</b> Ask the model to interview you with 3 quick questions and then write the optimal prompt for your goal.</li>
+                </ul>
                 <p><a href="https://developers.openai.com/api/docs/guides/reasoning-best-practices">OpenAI guidance on prompting reasoning models</a></p>`
     },
     4: {
         title: 'ChatGPT',
         description: 'Use a spreadsheet, check a calculation and turn the result into a chart.',
-        content: `<h3>Lesson 4. Analyze a spreadsheet with ChatGPT</h3>
-                <p>A team says attendance improved. Before choosing a chart, decide what “improved” means. Total attendance measures reach. Attendance divided by registrations measures the share who came. Those two measures can move in opposite directions.</p>
-                <p>With data analysis available, ChatGPT can use Python to inspect a CSV or spreadsheet, calculate results and create charts. Identify the units and denominator in your prompt. Ask to see the figures behind the chart.</p>
-                <h4>Reusing instructions</h4>
-                <p>Projects group related chats and files. A custom GPT can reuse instructions and reference files across tasks. For a recurring report, save a definition of attendance rate and specify what to do with a missing registration count.</p>
+        content: `<h3>📘 Lesson 4: ChatGPT — The Complete Practical Guide</h3>
+                <p><b>ChatGPT</b> by OpenAI is the most versatile "Swiss Army knife" in AI — combining chat, live web search, Python data analysis, image generation, Canvas editing, and Deep Research in one workspace.</p>
+
+                <h4>🧭 How to Work with ChatGPT Step by Step</h4>
+                <ol>
+                    <li><b>Pick the right mode:</b> Use standard chat for fast tasks; switch to <b>Thinking / Reasoning</b> for hard logic; turn on <b>Web Search</b> when you need current facts.</li>
+                    <li><b>Advanced Data Analysis (Python):</b> Click <code>+</code> to upload Excel, CSV, PDF, or screenshots. ChatGPT writes and runs real <b>Python</b> code in a sandbox to compute exact numbers and generate downloadable charts.</li>
+                    <li><b>Canvas:</b> For long documents or code, Canvas opens a split-screen editor where you can highlight one paragraph and ask to tighten only that part.</li>
+                    <li><b>Deep Research:</b> Launches multi-step browsing across dozens of sources and returns a cited report.</li>
+                    <li><b>Projects, Custom GPTs &amp; Memory:</b> Use <b>Projects</b> to group files and instructions; <b>Custom GPTs</b> for reusable team bots; and toggle <b>Memory</b> off (or use Temporary Chat) when testing sensitive or unrelated work.</li>
+                </ol>
+
+                <h4>💼 Best Use Cases for ChatGPT</h4>
+                <ul>
+                    <li><b>Financial &amp; sales spreadsheets:</b> Cleaning messy CSVs, calculating trends, and building charts.</li>
+                    <li><b>Market research &amp; marketing campaigns:</b> Gathering live web insights, ad angles, and scripts.</li>
+                    <li><b>Visuals &amp; quick prototypes:</b> Generating presentation illustrations and mockups.</li>
+                </ul>
+
+                <pre style="background-color:#0f172a; color:#f8fafc; padding:12px; border-radius:8px; font-family:monospace; direction:ltr; text-align:left; overflow-x:auto;">Act as a senior data analyst.
+Inspect the attached sales CSV using Python only:
+1. Clean duplicate or missing rows and report how many were removed.
+2. Show the top 3 most profitable products and the weakest month with exact figures.
+3. Generate a clean bar chart and recommend 2 concrete actions.</pre>
+
                 <p><a href="https://help.openai.com/en/articles/8437071-data-analysis-with-chatgpt">ChatGPT data analysis guide</a></p>`
     },
     5: {
         title: 'Claude',
         description: 'Build a reusable Claude Artifact and test how it behaves.',
-        content: `<h3>Lesson 5. Build an interactive study tool with Claude</h3>
-                <p>An Artifact is a self-contained piece of work you can revisit and edit. It can be a document, a chart or a small interactive tool. A Project can keep the source material and instructions for a series of related chats.</p>
-                <p>Give Claude a short brief covering the learner, the task and what should happen after a choice. A larger context window can help compare passages that are far apart. Ask for section references and check them against the original.</p>
+        content: `<h3>📘 Lesson 5: Claude — The Complete Guide to Writing, Documents &amp; Code</h3>
+                <p><b>Claude</b> by Anthropic is widely favored by software engineers, writers, and legal teams for clean code, nuanced writing with fewer AI clichés, and deep analysis of long documents.</p>
+
+                <h4>🧭 How to Work with Claude Step by Step</h4>
+                <ol>
+                    <li><b>Choose model &amp; Extended Thinking:</b> Use Sonnet for fast daily work; enable <b>Extended Thinking</b> when tackling complex architecture, debugging, or contract review.</li>
+                    <li><b>Artifacts:</b> When you ask for HTML/React apps, Mermaid diagrams, or calculators, Claude opens a live side panel where you can interact with and test the result immediately.</li>
+                    <li><b>Claude Projects:</b> Upload brand guidelines, codebases, or contracts once and set persistent <b>Project Instructions</b> so every new chat already knows your context.</li>
+                    <li><b>Styles &amp; Claude Code:</b> Use <b>Styles</b> to match your writing voice, and <b>Claude Code</b> (CLI/IDE) to let Claude inspect files, edit code, and run tests directly in your repo.</li>
+                </ol>
+
+                <h4>💼 Best Use Cases for Claude</h4>
+                <ul>
+                    <li><b>Building software &amp; interactive tools:</b> Clean architecture and multi-file reasoning.</li>
+                    <li><b>Long contracts &amp; policy analysis:</b> Spotting risks, comparing revisions, and extracting obligations.</li>
+                    <li><b>Natural, human-sounding copywriting:</b> Articles, emails, and landing pages.</li>
+                </ul>
+
+                <pre style="background-color:#0f172a; color:#f8fafc; padding:12px; border-radius:8px; font-family:monospace; direction:ltr; text-align:left; overflow-x:auto;">Build a monthly cash-flow calculator in a single HTML file using Tailwind CSS.
+Include an income vs. expenses breakdown and a reset button.
+Render it as an interactive Artifact.</pre>
+
+                <div style="background-color:#eff6ff; border-left:4px solid #2563eb; padding:10px; margin-top:12px; border-radius:4px;">
+                    <b>📄 Long-Document Pro Tip:</b> Put the <code>&lt;document&gt;...&lt;/document&gt;</code> at the <b>top</b> of your prompt and your question at the <b>end</b>, and ask Claude to quote relevant clauses before answering.
+                </div>
                 <p><a href="https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them">Claude Artifacts guide</a></p>`
     },
     6: {
         title: 'Gemini',
         description: 'Use Gemini with Workspace and use Gemini Notebook to answer from selected sources.',
-        content: `<h3>Lesson 6. Which source answers the question?</h3>
-                <p>Gemini can use a connected Google Workspace account to find material in Drive or summarize a Gmail thread when the account and its permissions allow it. Name the file and ask for the passage that supports the answer.</p>
-                <p>Gemini Notebook (formerly NotebookLM) lets you select sources and ask questions about them. Follow a citation back to its passage. A passage can support the date of a decision while leaving the person responsible unknown. An Audio Overview can help you review the material after checking the facts.</p>
-                <p>A context window limits how much material a model can consider in one request. Limits vary by model and interface. For a long report, check that the answer covers the relevant sections.</p>
-                <p><a href="https://support.google.com/gemini/answer/15229592">Gemini and Workspace</a> · <a href="https://support.google.com/gemininotebook/answer/16179559">Gemini Notebook citations</a></p>`
+        content: `<h3>📘 Lesson 6: Gemini &amp; NotebookLM — Mastering Google's AI Ecosystem</h3>
+                <p><b>Gemini</b> by Google DeepMind is built natively for multimodal inputs (text, images, audio, and video) with two standout advantages: a massive <b>up-to-2M token context window</b> and direct integration with <b>Google Workspace</b>.</p>
+
+                <h4>🧭 How to Work with Gemini Step by Step</h4>
+                <ol>
+                    <li><b>Mention files &amp; emails with <code>@</code>:</b> Type <code>@Google Drive</code>, <code>@Gmail</code>, or <code>@Google Docs</code> to pull live info you have permission to access. Name the exact folder or file to avoid noisy matches.</li>
+                    <li><b>Upload long videos, audio, and full books:</b> Feed in an hour-long lecture or a 400-page PDF and ask for timestamped takeaways or chapter comparisons.</li>
+                    <li><b>Gems:</b> Save reusable custom personas in Gemini for recurring tasks.</li>
+                </ol>
+
+                <h4>📚 NotebookLM (Must-Know Research Tool)</h4>
+                <p>Unlike regular chat that draws on general memory, <b>NotebookLM</b> (<a class="text-blue-700 underline" href="https://notebooklm.google.com/" target="_blank" rel="noopener noreferrer">notebooklm.google.com</a>) answers <b>strictly from your uploaded sources</b> (PDFs, URLs, YouTube videos, Docs) with inline clickable citations. Generate <b>Mind Maps</b>, Study Guides, or use <b>Customize Audio Overview</b> to create a focused two-host podcast on your materials.</p>
+
+                <pre style="background-color:#0f172a; color:#f8fafc; padding:12px; border-radius:8px; font-family:monospace; direction:ltr; text-align:left; overflow-x:auto;">@Google Drive search the "Project 2026" folder for meeting notes from the past month.
+Produce an action-items table: Task | Owner | Due Date | Source Document.
+If no due date is stated in the document, write "Not specified" — do not guess.</pre>
+
+                <p><a href="https://support.google.com/gemini/answer/15229592">Gemini and Workspace</a> · <a href="https://support.google.com/gemininotebook/answer/16179559">NotebookLM citations</a></p>`
     }
 };
 
